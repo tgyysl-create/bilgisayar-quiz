@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Öğretmen paneli — Sınav sonuçları</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: net, iş odaklı. IDEA: not defteri / yoklama listesi. PICTURE: sonuç tablosu ilk ekranda.
+   COLOUR: beyaz, kobalt, yeşil=bitirdi, turuncu=devam ediyor. TYPE: Rubik. LAYOUT: özet rakamlar, tablo, soru analizi. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0f1424);--card:light-dark(#fff,#181f36);--ink:light-dark(#141a2e,#eef1fb);--mut:light-dark(#5b6480,#9aa4c4);--ac:#1f3fd1;--line:light-dark(#e3e7f0,#2a3352);--ok:#14905a;--wait:#c77700;--bad:#d23a2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.08;margin:0 0 6px;font-weight:800}
+h2{font-size:20px;margin:28px 0 12px}
+.mut{color:var(--mut);font-size:14px}
+.btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font:600 15px Rubik,sans-serif;cursor:pointer;background:var(--ac);color:#fff}
+.btn.g{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+input,select{font:16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{overflow-x:auto}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0}
+.kpi div{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.kpi b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:14px}
+</style>
+<section class="band">
+  <h1>Sınav sonuçları</h1>
+  <p class="mut" id="durum">Sonuçları görmek için öğretmen şifreni gir.</p>
+  <form class="row" id="girisF">
+    <input id="sifre" type="password" placeholder="Öğretmen şifresi" aria-label="Öğretmen şifresi" autocomplete="current-password">
+    <button class="btn" type="submit">Sonuçları getir</button>
+    <select id="sinavSec" class="hide" aria-label="Sınav seç"></select>
+    <label class="row mut hide" id="otoL"><input type="checkbox" id="oto" checked style="min-height:auto"> 15 sn'de bir yenile</label>
+  </form>
+  <div class="kpi hide" id="kpi">
+    <div><b id="kKatilan">0</b><span>Katılan</span></div>
+    <div><b id="kBitiren" style="color:var(--ok)">0</b><span>Bitiren</span></div>
+    <div><b id="kDevam" style="color:var(--wait)">0</b><span>Hâlâ çözüyor</span></div>
+    <div><b id="kPuan">–</b><span>Ortalama puan</span></div>
+    <div><b id="kSure">–</b><span>Ortalama süre</span></div>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600;cursor:pointer;user-select:none}
+td.n,th.n{text-align:right}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
+.tag.ok{background:var(--ok)}.tag.w{background:var(--wait)}
+.warn{color:var(--bad);font-weight:600}
+tr.det td{white-space:normal;background:var(--bg);font-size:14px}
+.ans{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+.ans span{padding:6px 8px;border-radius:8px;background:var(--card)}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;color:var(--mut)}.stack td:empty{display:none}.stack tr.det td{padding-inline-start:12px}.stack tr.det td::before{display:none}}
+</style>
+<section class="band hide" id="tabloB" style="padding-top:0">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">Öğrenciler</h2>
+    <div class="row"><button class="btn g" id="kopyala" type="button">Tabloyu kopyala (Excel'e yapıştır)</button></div>
+  </div>
+  <p class="mut">Bir öğrencinin satırına dokununca cevaplarını görürsün. Başlıklara dokunarak sıralayabilirsin.</p>
+  <div class="scroll"><table class="stack" id="tablo">
+    <thead><tr><th data-k="sira" class="n">#</th><th data-k="ad">Ad Soyad</th><th data-k="durum">Durum</th><th data-k="baslama">Başlama</th><th data-k="sure" class="n">Süre</th><th data-k="dogru" class="n">Doğru</th><th data-k="yanlis" class="n">Yanlış</th><th data-k="bos" class="n">Boş</th><th data-k="puan" class="n">Puan</th><th data-k="cikis" class="n">Uygulamadan çıkış</th></tr></thead>
+    <tbody id="govde"></tbody>
+  </table></div>
+  <p class="mut" id="bos" style="margin-top:12px"></p>
+</section>
+
+<style>
+.qa{display:flex;flex-direction:column;gap:8px}
+.qa div{display:grid;grid-template-columns:minmax(0,1fr) 140px 48px;gap:12px;align-items:center;background:var(--card);padding:10px 14px;border-radius:12px}
+.qa i{display:block;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.qa i s{display:block;height:100%;background:var(--ok)}
+.qa b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.qa div{grid-template-columns:minmax(0,1fr) 48px}.qa i{grid-column:1/-1;order:3}}
+</style>
+<section class="band hide" id="analizB" style="padding-top:0">
+  <h2>Soru analizi</h2>
+  <p class="mut">Her sorunun bitiren öğrencilerdeki doğru oranı; en zor sorular üstte.</p>
+  <div class="qa" id="analiz"></div>
+</section>
+
+<script>
+{
+// index.html'deki ile AYNI Apps Script adresi.
+const SCRIPT_URL = 'BURAYA_APPS_SCRIPT_ADRESINI_YAPISTIR';
+
+const $ = id => document.getElementById(id);
+const BASL = [...document.querySelectorAll('#tablo th')].map(t => t.textContent);
+let kayit = [], sifre = '', sirala = { k: 'puan', y: -1 }, acik = new Set(), zamanlayici = null;
+try { sifre = localStorage.getItem('bq:sifre') || ''; $('sifre').value = sifre; } catch (e) {}
+
+const sureYaz = s => (s === '' || s == null) ? '–' : Math.floor(s / 60) + ' dk ' + String(Math.round(s % 60)).padStart(2, '0') + ' sn';
+const saatYaz = iso => iso ? new Date(iso).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+
+async function getir() {
+  if (!/^https:\/\//.test(SCRIPT_URL)) { $('durum').textContent = 'Önce dosyadaki SCRIPT_URL satırına Apps Script adresini yapıştır.'; return; }
+  $('durum').textContent = 'Yükleniyor…';
+  const zaman = setTimeout(() => { $('durum').textContent = 'Yanıt gecikiyor, bağlantını kontrol et.'; }, 10000);
+  try {
+    const r = await fetch(SCRIPT_URL + '?sifre=' + encodeURIComponent(sifre));
+    const j = await r.json();
+    clearTimeout(zaman);
+    if (j.hata) { $('durum').textContent = j.hata; return; }
+    kayit = j.kayitlar || [];
+    try { localStorage.setItem('bq:sifre', sifre); } catch (e) {}
+    sinavlariDoldur();
+    ciz();
+    $('durum').textContent = 'Son güncelleme: ' + new Date().toLocaleTimeString('tr-TR');
+    if (!zamanlayici) zamanlayici = setInterval(() => { if ($('oto').checked) getir(); }, 15000);
+  } catch (e) {
+    clearTimeout(zaman);
+    $('durum').textContent = 'Sonuçlar alınamadı. Adresi ve Apps Script dağıtımını kontrol et.';
+  }
+}
+
+function sinavlariDoldur() {
+  const s = $('sinavSec'), secili = s.value;
+  const adlar = [...new Set(kayit.map(k => k.sinav))].filter(Boolean);
+  s.textContent = '';
+  adlar.forEach(a => { const o = document.createElement('option'); o.value = o.textContent = a; s.append(o); });
+  if (adlar.includes(secili)) s.value = secili; else if (adlar.length) s.value = adlar[adlar.length - 1];
+  s.classList.toggle('hide', adlar.length < 2);
+  $('otoL').classList.remove('hide');
+}
+
+function liste() {
+  const s = $('sinavSec').value;
+  return kayit.filter(k => !s || k.sinav === s);
+}
+
+function ciz() {
+  const L = liste(), bitti = L.filter(k => k.durum === 'Bitirdi');
+  const ort = a => a.length ? a.reduce((x, y) => x + Number(y || 0), 0) / a.length : null;
+  $('kpi').classList.remove('hide'); $('tabloB').classList.remove('hide');
+  $('kKatilan').textContent = L.length;
+  $('kBitiren').textContent = bitti.length;
+  $('kDevam').textContent = L.length - bitti.length;
+  const p = ort(bitti.map(k => k.puan)), t = ort(bitti.map(k => k.sure));
+  $('kPuan').textContent = p == null ? '–' : Math.round(p);
+  $('kSure').textContent = t == null ? '–' : sureYaz(t);
+
+  const deger = (k, a) => a === 'ad' ? (k.ad || '').toLocaleLowerCase('tr') : a === 'durum' ? k.durum : a === 'baslama' ? k.baslama : (k[a] === '' ? -1 : Number(k[a]));
+  const sirali = L.slice().sort((x, y) => {
+    if (sirala.k === 'puan') { const d = (deger(x, 'puan') - deger(y, 'puan')) * sirala.y; if (d) return d; return deger(x, 'sure') - deger(y, 'sure'); }
+    const a = deger(x, sirala.k), b = deger(y, sirala.k);
+    return (a > b ? 1 : a < b ? -1 : 0) * sirala.y;
+  });
+
+  const g = $('govde');
+  g.textContent = '';
+  sirali.forEach((k, i) => {
+    const tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    const hucre = (v, sinif) => { const td = document.createElement('td'); td.dataset.l = BASL[tr.children.length] || ''; if (sinif) td.className = sinif; if (v instanceof Node) td.append(v); else td.textContent = v; tr.append(td); };
+    const etiket = document.createElement('span');
+    etiket.className = 'tag ' + (k.durum === 'Bitirdi' ? 'ok' : 'w');
+    etiket.textContent = k.durum === 'Bitirdi' ? 'Bitirdi' : 'Çözüyor';
+    const cikis = document.createElement('span');
+    cikis.textContent = k.cikis || 0;
+    if (Number(k.cikis) >= 3) cikis.className = 'warn';
+    hucre(i + 1, 'n'); hucre(k.ad); hucre(etiket); hucre(saatYaz(k.baslama));
+    hucre(sureYaz(k.sure), 'n'); hucre(k.dogru, 'n'); hucre(k.yanlis, 'n'); hucre(k.bos, 'n'); hucre(k.puan, 'n'); hucre(cikis, 'n');
+    tr.addEventListener('click', () => { acik.has(k.oturum) ? acik.delete(k.oturum) : acik.add(k.oturum); ciz(); });
+    g.append(tr);
+    if (acik.has(k.oturum)) {
+      const d = document.createElement('tr'); d.className = 'det';
+      const td = document.createElement('td'); td.colSpan = 10;
+      const w = document.createElement('div'); w.className = 'ans';
+      if (!k.cevaplar || !k.cevaplar.length) w.textContent = 'Öğrenci henüz bitirmedi.';
+      (k.cevaplar || []).forEach(c => {
+        const s = document.createElement('span');
+        s.textContent = (c.dogruMu === true ? '✓ ' : c.dogruMu === false ? '✗ ' : '○ ') + c.no + '. ' + (c.secilen || 'Boş');
+        s.title = c.soru || '';
+        s.style.color = c.dogruMu === true ? 'var(--ok)' : c.dogruMu === false ? 'var(--bad)' : 'var(--mut)';
+        w.append(s);
+      });
+      td.append(w); d.append(td); g.append(d);
+    }
+  });
+  $('bos').textContent = L.length ? '' : 'Henüz katılan yok. Öğrenciler "Başla"ya bastıkça burada görünecek.';
+
+  const soru = {};
+  bitti.forEach(k => (k.cevaplar || []).forEach(c => {
+    const s = soru[c.no] || (soru[c.no] = { no: c.no, metin: c.soru, d: 0, t: 0 });
+    s.t++; if (c.dogruMu === true) s.d++;
+  }));
+  const qs = Object.values(soru).sort((a, b) => a.d / a.t - b.d / b.t);
+  $('analizB').classList.toggle('hide', !qs.length);
+  const a = $('analiz'); a.textContent = '';
+  qs.forEach(s => {
+    const r = Math.round(s.d / s.t * 100);
+    const div = document.createElement('div');
+    const m = document.createElement('span'); m.textContent = s.no + '. ' + s.metin;
+    const bar = document.createElement('i'); const dol = document.createElement('s'); dol.style.width = r + '%'; bar.append(dol);
+    const y = document.createElement('b'); y.textContent = '%' + r;
+    div.append(m, bar, y); a.append(div);
+  });
+}
+
+$('girisF').addEventListener('submit', e => { e.preventDefault(); sifre = $('sifre').value.trim(); getir(); });
+$('sinavSec').addEventListener('change', ciz);
+document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => {
+  const k = th.dataset.k;
+  if (k === 'sira') return;
+  sirala = sirala.k === k ? { k, y: -sirala.y } : { k, y: k === 'ad' || k === 'baslama' ? 1 : -1 };
+  ciz();
+}));
+$('kopyala').addEventListener('click', async () => {
+  const sat = [['Ad Soyad', 'Durum', 'Başlama', 'Süre (sn)', 'Doğru', 'Yanlış', 'Boş', 'Puan', 'Uygulamadan çıkış']];
+  liste().forEach(k => sat.push([k.ad, k.durum, saatYaz(k.baslama), k.sure, k.dogru, k.yanlis, k.bos, k.puan, k.cikis]));
+  const metin = sat.map(r => r.map(v => String(v ?? '').replace(/\t|\n/g, ' ')).join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(metin); $('kopyala').textContent = 'Kopyalandı ✓'; }
+  catch (e) { $('kopyala').textContent = 'Kopyalanamadı'; }
+  setTimeout(() => { $('kopyala').textContent = "Tabloyu kopyala (Excel'e yapıştır)"; }, 2000);
+});
+if (sifre) getir();
+}
+</script>
+</body>
+</html>

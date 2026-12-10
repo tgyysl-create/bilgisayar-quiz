@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilgisayar Bilgi Yarışması</title>
+<meta name="theme-color" content="#1f3fd1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak, sade, sınıf içi. IDEA: klavye tuşları — şıklar birer tuş (A B C D).
+   PICTURE: soru kartı ekranın kendisi. COLOUR: beyaz zemin, kobalt mavi, tuş grisi, yeşil sadece "tamam" için.
+   TYPE: Rubik. LAYOUT: tek sütun, telefon önce, büyük dokunma alanları. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0f1424);--card:light-dark(#fff,#181f36);--ink:light-dark(#141a2e,#eef1fb);--mut:light-dark(#5b6480,#9aa4c4);--ac:#1f3fd1;--ac2:light-dark(#e6ebff,#22306b);--key:light-dark(#eef0f6,#232b47);--keyb:light-dark(#c9cee0,#0b0f1c);--ok:#14905a;--line:light-dark(#dfe3ee,#2a3352)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;min-height:100dvh;display:flex;justify-content:center}
+main{width:100%;max-width:560px;padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(28px,7vw,38px);line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(20,30,80,.35)}
+.btn{appearance:none;border:0;border-radius:14px;min-height:54px;padding:12px 20px;font:600 18px Rubik,sans-serif;cursor:pointer;background:var(--ac);color:#fff;box-shadow:0 4px 0 #142a94;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #142a94}
+.btn.ghost{background:var(--key);color:var(--ink);box-shadow:0 4px 0 var(--keyb)}
+.btn:disabled{opacity:.45}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.hero{display:flex;flex-direction:column;gap:18px}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.keys span{display:grid;place-items:center;min-width:52px;height:52px;padding:0 12px;border-radius:12px;background:var(--key);box-shadow:0 4px 0 var(--keyb);font-weight:700;font-size:18px}
+.keys span.b{background:var(--ac);color:#fff;box-shadow:0 4px 0 #142a94}
+label{font-weight:600;display:block;margin-bottom:8px}
+input{width:100%;font:500 18px Rubik,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.note{color:var(--mut);font-size:15px;margin:0}
+.err{color:#d23a2a;font-size:15px;margin:8px 0 0;min-height:1em}
+</style>
+<section id="giris" class="hero">
+  <div class="keys" aria-hidden="true"><span>Ctrl</span><span>+</span><span class="b">Bilgi</span></div>
+  <h1 id="baslik">Bilgisayar Bilgi Yarışması</h1>
+  <p class="note" id="altbaslik"></p>
+  <form class="card" id="girisForm" autocomplete="off">
+    <label for="ad">Adın ve soyadın</label>
+    <input id="ad" name="ad" maxlength="60" placeholder="Örn. Ayşe Yılmaz" autocomplete="name">
+    <p class="err" id="adHata"></p>
+    <button class="btn" style="width:100%;margin-top:6px" type="submit">Başla</button>
+  </form>
+  <p class="note">Her sorunun tek doğru cevabı var. Emin olmadığın soruyu boş bırakıp sonra dönebilirsin.</p>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;color:var(--mut);font-size:15px}
+.bar{height:8px;border-radius:9px;background:var(--key);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .25s}
+.q{font-size:clamp(20px,5.4vw,24px);font-weight:700;line-height:1.3;margin:0 0 18px;text-wrap:pretty}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{appearance:none;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;min-height:60px;font:500 17px/1.35 Rubik,sans-serif;cursor:pointer}
+.opt b{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--key);box-shadow:0 3px 0 var(--keyb);font-weight:700}
+.opt.sel{border-color:var(--ac);background:var(--ac2)}
+.opt.sel b{background:var(--ac);color:#fff;box-shadow:0 3px 0 #142a94}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dots button{appearance:none;border:0;width:34px;height:34px;border-radius:9px;background:var(--key);color:var(--mut);font:600 13px Rubik,sans-serif;cursor:pointer}
+.dots button.on{background:var(--ac2);color:var(--ink)}
+.dots button.cur{outline:2px solid var(--ac)}
+</style>
+<section id="sinav" class="hide" style="display:flex;flex-direction:column;gap:16px">
+  <div class="top"><span id="kim"></span><span id="sayac"></span></div>
+  <div class="bar"><i id="ilerleme" style="width:0"></i></div>
+  <div class="card">
+    <p class="q" id="soru"></p>
+    <div class="opts" id="secenekler"></div>
+  </div>
+  <div class="nav">
+    <button class="btn ghost" id="geri" type="button">Geri</button>
+    <button class="btn" id="ileri" type="button">İleri</button>
+  </div>
+  <div class="dots" id="noktalar" aria-label="Sorular"></div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(10,14,30,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .card{max-width:420px;width:100%}
+.modal h2{margin:0 0 8px;font-size:22px}
+.modal .nav{margin-top:18px}
+</style>
+<div class="modal hide" id="onay" role="dialog" aria-modal="true" aria-labelledby="onayB">
+  <div class="card">
+    <h2 id="onayB">Sınavı bitirmek istiyor musun?</h2>
+    <p class="note" id="onayMetin"></p>
+    <div class="nav">
+      <button class="btn ghost" id="vazgec" type="button">Dön</button>
+      <button class="btn" id="bitirEvet" type="button">Bitir</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.done{display:flex;flex-direction:column;gap:16px;text-align:center;align-items:center;padding-top:6vh}
+.check{width:96px;height:96px;border-radius:28px;background:var(--ok);display:grid;place-items:center;box-shadow:0 6px 0 #0c6640}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.score div{background:var(--card);border-radius:16px;padding:14px 6px;box-shadow:0 1px 0 var(--line)}
+.score b{display:block;font-size:30px;line-height:1.1}
+.score span{color:var(--mut);font-size:14px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font:15px Rubik,sans-serif;cursor:pointer;padding:12px}
+</style>
+<section id="bitti" class="done hide">
+  <div class="check" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h1 id="bittiB">Tebrikler!</h1>
+  <p class="note" id="durumMetin">Cevapların öğretmenine gönderiliyor…</p>
+  <div class="score hide" id="skor">
+    <div><b id="sD" style="color:var(--ok)">0</b><span>Doğru</span></div>
+    <div><b id="sY" style="color:#d23a2a">0</b><span>Yanlış</span></div>
+    <div><b id="sB">0</b><span>Boş</span></div>
+  </div>
+  <button class="btn hide" id="tekrarGonder" type="button">Tekrar gönder</button>
+  <button class="link" id="yeniOgrenci" type="button">Bu telefonda başka bir öğrenci çözecek</button>
+</section>
+
+</main>
+
+<script>
+{
+/* ================== AYARLAR ================== */
+// Google Apps Script "Web uygulaması" adresini buraya yapıştır (KURULUM.md 2. adım).
+const SCRIPT_URL = 'BURAYA_APPS_SCRIPT_ADRESINI_YAPISTIR';
+const SINAV_ADI = 'Pratik Bilgisayar Bilgisi - 1';
+const ALT_BASLIK = '15 soru · Kendi bildiğinle cevapla';
+const SORULARI_KARISTIR = true;   // her öğrencide soru sırası farklı
+const SIKLARI_KARISTIR = true;    // her öğrencide şık sırası farklı
+const PUANI_OGRENCIYE_GOSTER = true; // bitince doğru/yanlış sayısını öğrenci görsün mü?
+
+// Sorular: "d" doğru cevabın secenekler içindeki sırası (0 = ilk şık).
+const SORULAR = [
+  {s:'Yanlışlıkla sildiğin bir yazıyı geri getirmek için hangi kısayolu kullanırsın?', c:['Ctrl + Z','Ctrl + C','Ctrl + V','Ctrl + P'], d:0},
+  {s:'Seçtiğin bir metni kopyalamak için hangi kısayol kullanılır?', c:['Ctrl + C','Ctrl + X','Ctrl + A','Ctrl + S'], d:0},
+  {s:'Aşağıdaki şifrelerden hangisi en güvenlidir?', c:['Kedi.Mavi!42Yaz','123456','ayse2012','sifre'], d:0},
+  {s:'Bir web sitesine şifre girmeden önce adres çubuğunda neye bakmalısın?', c:['Adresin https:// ile başlamasına ve kilit simgesine','Sitenin renkli olmasına','Sayfada çok reklam olmasına','Sitenin hızlı açılmasına'], d:0},
+  {s:'"Hesabın kapatılacak! Hemen bu bağlantıya tıklayıp şifreni gir" diye bir mesaj geldi. Ne yapmalısın?', c:['Bağlantıya tıklamam, şifremi girmem, bir büyüğüme haber veririm','Hemen tıklayıp şifremi girerim','Mesajı arkadaşlarıma da gönderirim','Şifremi cevap olarak yazarım'], d:0},
+  {s:'1 GB (gigabayt) yaklaşık kaç MB (megabayt) eder?', c:['1024 MB','10 MB','100 MB','1 MB'], d:0},
+  {s:'"tatil.jpg" adlı dosya büyük ihtimalle nedir?', c:['Bir fotoğraf','Bir şarkı','Bir video oyunu','Bir Word belgesi'], d:0},
+  {s:'Bilgisayar kapanınca içindeki bilgiler silinen geçici bellek hangisidir?', c:['RAM','Sabit disk (HDD/SSD)','USB bellek','DVD'], d:0},
+  {s:'Önemli dosyalarını kaybetmemek için en doğru yol hangisidir?', c:['Başka bir yere de kopyasını (yedeğini) almak','Dosyayı masaüstünde tutmak','Dosyanın adını değiştirmek','Bilgisayarı hiç kapatmamak'], d:0},
+  {s:'Telefonuna uygulama indirmenin en güvenli yolu hangisidir?', c:['Resmi mağaza (Play Store / App Store)','Tanımadığım bir sitedeki indirme linki','Bir reklamdaki "ücretsiz indir" butonu','Mesajla gelen dosya'], d:0},
+  {s:'Windows\'ta ekranın bir bölümünün görüntüsünü almak için hangi kısayol kullanılır?', c:['Windows + Shift + S','Ctrl + Alt + Delete','Alt + F4','Ctrl + N'], d:0},
+  {s:'"İki adımlı doğrulama" ne işe yarar?', c:['Şifren çalınsa bile ek bir kodla hesabını korur','İnterneti hızlandırır','Şifreni unutmanı engeller','Telefonun şarjını uzatır'], d:0},
+  {s:'Bir web sayfasında belirli bir kelimeyi hızlıca bulmak için hangi kısayol kullanılır?', c:['Ctrl + F','Ctrl + B','Ctrl + K','Ctrl + Y'], d:0},
+  {s:'Kafede herkese açık Wi-Fi\'a bağlandın. Hangisini YAPMAMALISIN?', c:['Banka veya şifre gerektiren önemli işlemler','Hava durumuna bakmak','Haber okumak','Bir sözlükte kelime aramak'], d:0},
+  {s:'Açık pencereler arasında hızlıca geçiş yapmak için hangi kısayol kullanılır?', c:['Alt + Tab','Ctrl + Z','Shift + Enter','Ctrl + T'], d:0}
+];
+/* ============================================= */
+
+const $ = id => document.getElementById(id);
+const KEY = 'bq:' + SINAV_ADI;
+let st = null;
+
+const oku = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const yaz = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const karistir = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const goster = id => { for (const s of ['giris', 'sinav', 'bitti']) $(s).classList.toggle('hide', s !== id); };
+const harf = i => 'ABCD'[i] || String(i + 1);
+
+function gonder(veri) {
+  if (!/^https:\/\//.test(SCRIPT_URL)) return Promise.reject(new Error('Adres ayarlanmamış'));
+  return fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(veri) });
+}
+const temel = () => ({ oturum: st.oturum, ad: st.ad, sinav: SINAV_ADI, cikis: st.cikis, cihaz: navigator.userAgent });
+
+function basla(ad) {
+  const sira = SORULARI_KARISTIR ? karistir(SORULAR.map((_, i) => i)) : SORULAR.map((_, i) => i);
+  st = {
+    oturum: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    ad, baslama: Date.now(), sira,
+    siklar: sira.map(i => SIKLARI_KARISTIR ? karistir(SORULAR[i].c.map((_, k) => k)) : SORULAR[i].c.map((_, k) => k)),
+    cevap: sira.map(() => null), aktif: 0, cikis: 0, bitti: false, gonderildi: false
+  };
+  yaz();
+  gonder({ ...temel(), durum: 'Başladı' }).catch(() => {});
+  ciz();
+  goster('sinav');
+}
+
+function ciz() {
+  const n = st.sira.length, a = st.aktif, q = SORULAR[st.sira[a]];
+  $('kim').textContent = st.ad;
+  $('sayac').textContent = 'Soru ' + (a + 1) + ' / ' + n;
+  $('ilerleme').style.width = (st.cevap.filter(c => c !== null).length / n * 100) + '%';
+  $('soru').textContent = q.s;
+  const box = $('secenekler');
+  box.textContent = '';
+  st.siklar[a].forEach((orj, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt' + (st.cevap[a] === orj ? ' sel' : '');
+    b.setAttribute('aria-pressed', st.cevap[a] === orj);
+    const k = document.createElement('b'); k.textContent = harf(i);
+    const t = document.createElement('span'); t.textContent = q.c[orj];
+    b.append(k, t);
+    b.addEventListener('click', () => { st.cevap[a] = st.cevap[a] === orj ? null : orj; yaz(); ciz(); });
+    box.append(b);
+  });
+  $('geri').disabled = a === 0;
+  $('ileri').textContent = a === n - 1 ? 'Bitir' : 'İleri';
+  const d = $('noktalar');
+  d.textContent = '';
+  st.sira.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i + 1;
+    b.className = (st.cevap[i] !== null ? 'on' : '') + (i === a ? ' cur' : '');
+    b.setAttribute('aria-label', 'Soru ' + (i + 1));
+    b.addEventListener('click', () => { st.aktif = i; yaz(); ciz(); });
+    d.append(b);
+  });
+}
+
+function bitirSor() {
+  const bos = st.cevap.filter(c => c === null).length;
+  $('onayMetin').textContent = bos ? bos + ' soruyu boş bıraktın. Bitirince cevaplarını değiştiremezsin.' : 'Tüm soruları cevapladın. Bitirince cevaplarını değiştiremezsin.';
+  $('onay').classList.remove('hide');
+  $('bitirEvet').focus();
+}
+
+function hesapla() {
+  let dogru = 0, yanlis = 0, bos = 0;
+  const cevaplar = st.sira.map((qi, i) => {
+    const q = SORULAR[qi], c = st.cevap[i];
+    const ok = c === q.d;
+    if (c === null) bos++; else if (ok) dogru++; else yanlis++;
+    return { no: qi + 1, soru: q.s.slice(0, 160), secilen: c === null ? '' : q.c[c], dogruMu: c === null ? null : ok };
+  }).sort((x, y) => x.no - y.no);
+  return { dogru, yanlis, bos, puan: Math.round(dogru / SORULAR.length * 100), cevaplar };
+}
+
+function bitir() {
+  $('onay').classList.add('hide');
+  st.bitti = true;
+  st.bitis = Date.now();
+  st.sonuc = hesapla();
+  yaz();
+  bittiGoster();
+  sonucGonder();
+}
+
+function sonucGonder() {
+  $('durumMetin').textContent = 'Cevapların öğretmenine gönderiliyor…';
+  $('tekrarGonder').classList.add('hide');
+  gonder({ ...temel(), durum: 'Bitirdi', sureMs: st.bitis - st.baslama, ...st.sonuc })
+    .then(() => { st.gonderildi = true; yaz(); bittiGoster(); })
+    .catch(() => {
+      $('durumMetin').textContent = 'Gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.';
+      $('tekrarGonder').classList.remove('hide');
+    });
+}
+
+function bittiGoster() {
+  goster('bitti');
+  $('bittiB').textContent = 'Tebrikler, ' + st.ad.split(' ')[0] + '!';
+  if (st.gonderildi) $('durumMetin').textContent = 'Cevapların öğretmenine ulaştı. Sınavın tamamlandı.';
+  if (PUANI_OGRENCIYE_GOSTER && st.sonuc) {
+    $('skor').classList.remove('hide');
+    $('sD').textContent = st.sonuc.dogru; $('sY').textContent = st.sonuc.yanlis; $('sB').textContent = st.sonuc.bos;
+  }
+}
+
+$('baslik').textContent = SINAV_ADI.replace(/ - \d+$/, '') || 'Bilgisayar Bilgi Yarışması';
+$('altbaslik').textContent = ALT_BASLIK;
+
+$('girisForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const ad = $('ad').value.replace(/\s+/g, ' ').trim();
+  if (ad.length < 3 || !ad.includes(' ')) { $('adHata').textContent = 'Lütfen adını ve soyadını yaz.'; $('ad').focus(); return; }
+  $('adHata').textContent = '';
+  basla(ad);
+});
+$('geri').addEventListener('click', () => { if (st.aktif > 0) { st.aktif--; yaz(); ciz(); } });
+$('ileri').addEventListener('click', () => { if (st.aktif < st.sira.length - 1) { st.aktif++; yaz(); ciz(); } else bitirSor(); });
+$('vazgec').addEventListener('click', () => $('onay').classList.add('hide'));
+$('bitirEvet').addEventListener('click', bitir);
+$('tekrarGonder').addEventListener('click', sonucGonder);
+$('yeniOgrenci').addEventListener('click', () => {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  st = null; $('ad').value = ''; $('skor').classList.add('hide'); goster('giris');
+});
+
+// Öğrenci sınav sırasında başka uygulamaya/sekmeye geçerse sayılır (öğretmene raporlanır).
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && st && !st.bitti) { st.cikis++; yaz(); }
+});
+
+// Sayfa yenilenirse kaldığı yerden devam eder; süre baştan başlamaz.
+st = oku();
+if (st && st.bitti) { bittiGoster(); if (!st.gonderildi) sonucGonder(); }
+else if (st && st.sira && st.sira.length === SORULAR.length) { ciz(); goster('sinav'); }
+else { st = null; goster('giris'); }
+}
+</script>
+</body>
+</html>
