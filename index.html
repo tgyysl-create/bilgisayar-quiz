@@ -142,42 +142,22 @@ input{width:100%;font:500 18px Rubik,sans-serif;padding:14px 16px;border-radius:
 
 </main>
 
+<script src="sorular.js"></script>
 <script>
 {
 /* ================== AYARLAR ================== */
 // Sonuçların kaydedildiği Supabase projesi (herkese açık anahtar; tabloya doğrudan erişim kapalı).
 const SUPABASE_URL = 'https://oajewkkrhwoosjbrfgkj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW';
-const SINAV_ADI = 'Donanım Birimleri - 1';
-const ALT_BASLIK = '20 soru · RAM, işlemci, anakart, BIOS, giriş-çıkış birimleri';
+// Sınav ve sorular sorular.js dosyasında.
+const SINAV_ADI = AKTIF_SINAV;
+const ALT_BASLIK = SINAVLAR[AKTIF_SINAV].altBaslik;
 const SORULARI_KARISTIR = true;   // her öğrencide soru sırası farklı
 const SIKLARI_KARISTIR = true;    // her öğrencide şık sırası farklı
 const PUANI_OGRENCIYE_GOSTER = true; // bitince doğru/yanlış sayısını öğrenci görsün mü?
 const YANLISLARI_GOSTER = true;      // bitince yanlış ve boş soruları doğru cevaplarıyla listele
 
-// Sorular: "d" doğru cevabın secenekler içindeki sırası (0 = ilk şık).
-const SORULAR = [
-  {s:'Bilgisayarın "beyni" olarak bilinen, tüm hesaplama ve işlemleri yapan donanım hangisidir?', c:['İşlemci (CPU)','RAM','Anakart','Güç kaynağı'], d:0},
-  {s:'Elektrik kesildiğinde ya da bilgisayar kapandığında içindeki bilgiler silinen geçici bellek hangisidir?', c:['RAM','Harddisk','SSD','USB bellek'], d:0},
-  {s:'Fotoğraf, ödev, oyun gibi dosyalarımız bilgisayar kapansa bile hangi donanımda kalıcı olarak saklanır?', c:['Harddisk (HDD / SSD)','RAM','İşlemci','Ekran kartı'], d:0},
-  {s:'İşlemci, RAM ve ekran kartı gibi parçaların üzerine takıldığı, hepsini birbirine bağlayan ana devre kartı hangisidir?', c:['Anakart','İşlemci','RAM','Ses kartı'], d:0},
-  {s:'Bilgisayar açılır açılmaz ilk çalışan, donanımları kontrol edip işletim sistemini başlatan yazılım hangisidir?', c:['BIOS','Windows','Word','Antivirüs programı'], d:0},
-  {s:'BIOS yazılımı bilgisayarın neresinde bulunur?', c:['Anakart üzerindeki bir çipte','RAM\'in içinde','Masaüstündeki bir klasörde','Monitörün içinde'], d:0},
-  {s:'Bilgisayarın tarih-saat ayarı ve hangi diskten açılacağı (açılış sırası) nereden ayarlanır?', c:['BIOS ayarlarından','Klavyenin üzerinden','Hoparlörden','Yazıcı ayarlarından'], d:0},
-  {s:'Aşağıdakilerden hangisi bir GİRİŞ birimidir?', c:['Klavye','Monitör','Hoparlör','Yazıcı'], d:0},
-  {s:'Aşağıdakilerden hangisi bir ÇIKIŞ birimidir?', c:['Yazıcı','Fare','Mikrofon','Tarayıcı'], d:0},
-  {s:'Hem giriş hem çıkış birimi olarak çalışan donanım hangisidir?', c:['Dokunmatik ekran','Klavye','Hoparlör','Fare'], d:0},
-  {s:'Mikrofon hangi tür birimdir?', c:['Giriş birimi','Çıkış birimi','Depolama birimi','İşlem birimi'], d:0},
-  {s:'Projeksiyon cihazı hangi tür birimdir?', c:['Çıkış birimi','Giriş birimi','Depolama birimi','İşlem birimi'], d:0},
-  {s:'Tarayıcı (scanner) ne işe yarar?', c:['Kâğıttaki belge ve resimleri bilgisayara aktarır','Belgeleri kâğıda basar','Sesleri dışarı verir','Bilgisayarı soğutur'], d:0},
-  {s:'Aşağıdakilerden hangisi kasanın İÇİNE takılan (dahili) bir donanımdır?', c:['RAM','Fare','USB bellek','Yazıcı'], d:0},
-  {s:'Aşağıdakilerden hangisi kasanın DIŞINDAN bağlanan (harici) bir donanımdır?', c:['Web kamerası','İşlemci','Anakart','RAM'], d:0},
-  {s:'SSD\'nin eski tip harddiske (HDD) göre en önemli üstünlüğü nedir?', c:['Çok daha hızlı çalışması','Daha fazla ses çıkarması','Daha çok hareketli parçası olması','Elektriksiz çalışabilmesi'], d:0},
-  {s:'İşlemcinin hızı hangi birimle ifade edilir?', c:['GHz (gigahertz)','GB (gigabayt)','Watt','Piksel'], d:0},
-  {s:'"8 GB RAM" ifadesindeki GB neyi gösterir?', c:['RAM\'in kapasitesini (ne kadar bilgi tutabildiğini)','RAM\'in hızını','RAM\'in fiyatını','RAM\'in rengini'], d:0},
-  {s:'Aynı anda birçok program açınca bilgisayar takılıyor. Hangi donanımı artırmak en çok işe yarar?', c:['RAM','Fare','Hoparlör','Monitörün boyutu'], d:0},
-  {s:'Aşağıdakilerden hangisi bir depolama birimi DEĞİLDİR?', c:['İşlemci','Harddisk','SSD','USB bellek'], d:0}
-];
+const SORULAR = SINAVLAR[AKTIF_SINAV].sorular;
 /* ============================================= */
 
 const $ = id => document.getElementById(id);

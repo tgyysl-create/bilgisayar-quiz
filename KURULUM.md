@@ -7,4 +7,4 @@ Sonuçlar Supabase'deki `quiz_sonuclar` tablosuna kaydedilir (proje: oajewkkrhwo
 Tablo ve fonksiyonlar `isletme-yonetici/supabase/quiz.sql` içinde; "Quiz veritabanını kur" iş akışıyla kurulur.
 Öğrenciler tabloyu doğrudan okuyamaz; sonuçlar sadece öğretmen şifresiyle panelden görülür.
 
-Yeni sınav: `index.html` içindeki `SORULAR` listesini ve `SINAV_ADI`'nı değiştir.
+Yeni sınav: `sorular.js` içine yeni bir sınav ekle ve `AKTIF_SINAV`ı onun adı yap. Eski sınavları silme (panel şık analizini buradan yapar).

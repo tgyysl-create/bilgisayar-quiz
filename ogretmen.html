@@ -102,19 +102,29 @@ tr.det td{white-space:normal;background:var(--bg);font-size:14px}
 </section>
 
 <style>
-.qa{display:flex;flex-direction:column;gap:8px}
-.qa div{display:grid;grid-template-columns:minmax(0,1fr) 140px 48px;gap:12px;align-items:center;background:var(--card);padding:10px 14px;border-radius:12px}
-.qa i{display:block;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
-.qa i s{display:block;height:100%;background:var(--ok)}
-.qa b{text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.qa div{grid-template-columns:minmax(0,1fr) 48px}.qa i{grid-column:1/-1;order:3}}
+.qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px}
+.qa article{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:0 1px 0 var(--line)}
+.qa header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.qa header p{margin:0;font-weight:600;line-height:1.35}
+.qa header b{flex:none;text-align:right;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.qa header b small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.op{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.op em{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--line)}
+.op.dg em{background:var(--ok)}.op.yn em{background:var(--bad)}
+.op.dg span{font-weight:600;color:var(--ok)}
+.op strong{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.op.yn strong{color:var(--bad)}
+.op i{grid-column:2/-1;display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.op i s{display:block;height:100%;background:var(--mut)}
+.op.dg i s{background:var(--ok)}.op.yn i s{background:var(--bad)}
 </style>
 <section class="band hide" id="analizB" style="padding-top:0">
   <h2>Soru analizi</h2>
-  <p class="mut">Her sorunun bitiren öğrencilerdeki doğru oranı; en zor sorular üstte.</p>
+  <p class="mut">Bitiren öğrencilerde her sorunun doğru oranı ve her şıkkı kaç kişinin seçtiği. Yeşil şık doğru cevap, kırmızılar yanlış seçilenler. En zor sorular üstte.</p>
   <div class="qa" id="analiz"></div>
 </section>
 
+<script src="sorular.js"></script>
 <script>
 {
 const SUPABASE_URL = 'https://oajewkkrhwoosjbrfgkj.supabase.co';
@@ -257,21 +267,46 @@ function ciz() {
   });
   $('bos').textContent = L.length ? '' : 'Henüz katılan yok. Öğrenciler "Başla"ya bastıkça burada görünecek.';
 
+  soruAnalizi(bitti);
+}
+
+function soruAnalizi(bitti) {
+  const banka = (typeof SINAVLAR !== 'undefined' && SINAVLAR[$('sinavSec').value]) ? SINAVLAR[$('sinavSec').value].sorular : null;
   const soru = {};
   bitti.forEach(k => (k.cevaplar || []).forEach(c => {
-    const s = soru[c.no] || (soru[c.no] = { no: c.no, metin: c.soru, d: 0, t: 0 });
-    s.t++; if (c.dogruMu === true) s.d++;
+    const s = soru[c.no] || (soru[c.no] = { no: c.no, metin: c.soru, d: 0, t: 0, bos: 0, secim: {} });
+    s.t++;
+    if (c.dogruMu === true) s.d++;
+    if (!c.secilen) s.bos++; else s.secim[c.secilen] = (s.secim[c.secilen] || 0) + 1;
   }));
-  const qs = Object.values(soru).sort((a, b) => a.d / a.t - b.d / b.t);
+  const qs = Object.values(soru).sort((a, b) => a.d / a.t - b.d / b.t || a.no - b.no);
   $('analizB').classList.toggle('hide', !qs.length);
   const a = $('analiz'); a.textContent = '';
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   qs.forEach(s => {
+    const q = banka && banka[s.no - 1];
     const r = Math.round(s.d / s.t * 100);
-    const div = document.createElement('div');
-    const m = document.createElement('span'); m.textContent = s.no + '. ' + s.metin;
-    const bar = document.createElement('i'); const dol = document.createElement('s'); dol.style.width = r + '%'; bar.append(dol);
-    const y = document.createElement('b'); y.textContent = '%' + r;
-    div.append(m, bar, y); a.append(div);
+    const art = el('article');
+    const hd = el('header');
+    hd.append(el('p', '', s.no + '. ' + (q ? q.s : s.metin)));
+    const b = el('b', '', '%' + r); b.style.color = r < 50 ? 'var(--bad)' : r < 75 ? 'var(--wait)' : 'var(--ok)';
+    b.append(el('small', '', s.d + ' / ' + s.t + ' doğru'));
+    hd.append(b); art.append(hd);
+    const secenekler = q ? q.c.map((m, i) => ({ m, dogru: i === q.d })) : Object.keys(s.secim).map(m => ({ m, dogru: null }));
+    if (q) Object.keys(s.secim).filter(m => !q.c.includes(m)).forEach(m => secenekler.push({ m, dogru: false }));
+    secenekler.sort((x, y) => (y.dogru === true) - (x.dogru === true) || (s.secim[y.m] || 0) - (s.secim[x.m] || 0));
+    const satir = (metin, n, tur, isaret) => {
+      const d = el('div', 'op' + (tur ? ' ' + tur : ''));
+      d.append(el('em', '', isaret), el('span', '', metin), el('strong', '', n + ' kişi'));
+      const bar = el('i'); const dol = el('s'); dol.style.width = (s.t ? n / s.t * 100 : 0) + '%'; bar.append(dol); d.append(bar);
+      art.append(d);
+    };
+    secenekler.forEach(o => {
+      const n = s.secim[o.m] || 0;
+      satir(o.m, n, o.dogru === true ? 'dg' : (n ? 'yn' : ''), o.dogru === true ? '✓' : (n ? '✗' : ''));
+    });
+    if (s.bos) satir('Boş bırakan', s.bos, '', '–');
+    a.append(art);
   });
 }
 
