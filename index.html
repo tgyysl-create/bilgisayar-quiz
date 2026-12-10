@@ -117,6 +117,13 @@ input{width:100%;font:500 18px Rubik,sans-serif;padding:14px 16px;border-radius:
 .score div{background:var(--card);border-radius:16px;padding:14px 6px;box-shadow:0 1px 0 var(--line)}
 .score b{display:block;font-size:30px;line-height:1.1}
 .score span{color:var(--mut);font-size:14px}
+.hata{width:100%;text-align:left;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.hata h2{font-size:20px;margin:6px 0 0}
+.hata article{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.hata p{margin:0 0 8px;font-weight:600;line-height:1.35}
+.hata div{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.35;padding:6px 0}
+.hata i{flex:none;font-style:normal;font-weight:700;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:13px}
+.hata .y i{background:#d23a2a}.hata .d i{background:var(--ok)}.hata .b{color:var(--mut)}.hata .b i{background:#8a93ad}
 .link{background:none;border:0;color:var(--mut);text-decoration:underline;font:15px Rubik,sans-serif;cursor:pointer;padding:12px}
 </style>
 <section id="bitti" class="done hide">
@@ -129,6 +136,7 @@ input{width:100%;font:500 18px Rubik,sans-serif;padding:14px 16px;border-radius:
     <div><b id="sB">0</b><span>Boş</span></div>
   </div>
   <button class="btn hide" id="tekrarGonder" type="button">Tekrar gönder</button>
+  <div class="hata hide" id="hatalar"></div>
   <button class="link" id="yeniOgrenci" type="button">Bu telefonda başka bir öğrenci çözecek</button>
 </section>
 
@@ -145,6 +153,7 @@ const ALT_BASLIK = '20 soru · RAM, işlemci, anakart, BIOS, giriş-çıkış bi
 const SORULARI_KARISTIR = true;   // her öğrencide soru sırası farklı
 const SIKLARI_KARISTIR = true;    // her öğrencide şık sırası farklı
 const PUANI_OGRENCIYE_GOSTER = true; // bitince doğru/yanlış sayısını öğrenci görsün mü?
+const YANLISLARI_GOSTER = true;      // bitince yanlış ve boş soruları doğru cevaplarıyla listele
 
 // Sorular: "d" doğru cevabın secenekler içindeki sırası (0 = ilk şık).
 const SORULAR = [
@@ -275,6 +284,31 @@ function sonucGonder() {
     });
 }
 
+function hatalariCiz() {
+  const w = $('hatalar');
+  w.textContent = '';
+  const liste = st.sira.map((qi, i) => ({ q: SORULAR[qi], c: st.cevap[i] })).filter(x => x.c !== x.q.d);
+  w.classList.toggle('hide', !YANLISLARI_GOSTER || !liste.length);
+  if (!liste.length) return;
+  const h = document.createElement('h2');
+  h.textContent = 'Yanlış ve boş bıraktığın sorular (' + liste.length + ')';
+  w.append(h);
+  const satir = (sinif, isaret, metin) => {
+    const d = document.createElement('div'); d.className = sinif;
+    const i = document.createElement('i'); i.textContent = isaret;
+    const t = document.createElement('span'); t.textContent = metin;
+    d.append(i, t); return d;
+  };
+  liste.forEach(({ q, c }, n) => {
+    const a = document.createElement('article');
+    const p = document.createElement('p'); p.textContent = (n + 1) + '. ' + q.s;
+    a.append(p);
+    a.append(c === null ? satir('b', '–', 'Boş bıraktın') : satir('y', '✗', 'Senin cevabın: ' + q.c[c]));
+    a.append(satir('d', '✓', 'Doğru cevap: ' + q.c[q.d]));
+    w.append(a);
+  });
+}
+
 function bittiGoster() {
   goster('bitti');
   $('bittiB').textContent = 'Tebrikler, ' + st.ad.split(' ')[0] + '!';
@@ -283,6 +317,7 @@ function bittiGoster() {
     $('skor').classList.remove('hide');
     $('sD').textContent = st.sonuc.dogru; $('sY').textContent = st.sonuc.yanlis; $('sB').textContent = st.sonuc.bos;
   }
+  if (st.sonuc) hatalariCiz();
 }
 
 $('baslik').textContent = SINAV_ADI.replace(/ - \d+$/, '') || 'Bilgisayar Bilgi Yarışması';
@@ -310,7 +345,7 @@ $('bitirEvet').addEventListener('click', bitir);
 $('tekrarGonder').addEventListener('click', sonucGonder);
 $('yeniOgrenci').addEventListener('click', () => {
   try { localStorage.removeItem(KEY); } catch (e) {}
-  st = null; $('ad').value = ''; $('skor').classList.add('hide'); goster('giris');
+  st = null; $('ad').value = ''; $('skor').classList.add('hide'); $('hatalar').classList.add('hide'); goster('giris');
 });
 
 // Öğrenci sınav sırasında başka uygulamaya/sekmeye geçerse sayılır (öğretmene raporlanır).
