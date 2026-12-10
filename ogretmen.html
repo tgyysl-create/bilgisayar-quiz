@@ -33,6 +33,17 @@ input,select{font:16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;bor
 .kpi div{background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
 .kpi b{display:block;font-size:clamp(26px,4vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi span{color:var(--mut);font-size:14px}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);margin-top:18px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:none;color:var(--ink);font:600 15px Rubik,sans-serif;min-height:40px;padding:8px 16px;border-radius:10px;cursor:pointer}
+.seg button.on{background:var(--ac);color:#fff}
+.cls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cls article{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 1px 0 var(--line)}
+.cls h3{margin:0 0 4px;font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cls h3 small{color:var(--mut);font-weight:500;font-size:14px}
+.big{font-size:clamp(40px,7vw,56px);font-weight:800;line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.cls dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:14px 0 0}
+.cls dt{color:var(--mut);font-size:13px}.cls dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--ac)}
 </style>
 <section class="band">
   <h1>Sınav sonuçları</h1>
@@ -43,6 +54,9 @@ input,select{font:16px Rubik,sans-serif;padding:10px 12px;border-radius:12px;bor
     <select id="sinavSec" class="hide" aria-label="Sınav seç"></select>
     <label class="row mut hide" id="otoL"><input type="checkbox" id="oto" checked style="min-height:auto"> 15 sn'de bir yenile</label>
   </form>
+  <div class="seg hide" id="seg" role="tablist" aria-label="Sınıf">
+    <button type="button" data-f="" class="on">Tüm sınıflar</button><button type="button" data-f="Sabah">Sabah</button><button type="button" data-f="Öğle">Öğle</button>
+  </div>
   <div class="kpi hide" id="kpi">
     <div><b id="kKatilan">0</b><span>Katılan</span></div>
     <div><b id="kBitiren" style="color:var(--ok)">0</b><span>Bitiren</span></div>
@@ -65,6 +79,15 @@ tr.det td{white-space:normal;background:var(--bg);font-size:14px}
 .ans span{padding:6px 8px;border-radius:8px;background:var(--card)}
 @media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;color:var(--mut)}.stack td:empty{display:none}.stack tr.det td{padding-inline-start:12px}.stack tr.det td::before{display:none}}
 </style>
+<section class="band hide" id="sinifB" style="padding-top:0">
+  <div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">Sınıf ortalamaları</h2>
+    <button class="btn g" id="ortKopyala" type="button">Ortalamaları kopyala</button>
+  </div>
+  <p class="mut">Sadece sınavı bitiren öğrenciler hesaba katılır.</p>
+  <div class="cls" id="siniflar"></div>
+</section>
+
 <section class="band hide" id="tabloB" style="padding-top:0">
   <div class="row" style="justify-content:space-between">
     <h2 style="margin:0">Öğrenciler</h2>
@@ -72,7 +95,7 @@ tr.det td{white-space:normal;background:var(--bg);font-size:14px}
   </div>
   <p class="mut">Bir öğrencinin satırına dokununca cevaplarını görürsün. Başlıklara dokunarak sıralayabilirsin.</p>
   <div class="scroll"><table class="stack" id="tablo">
-    <thead><tr><th data-k="sira" class="n">#</th><th data-k="ad">Ad Soyad</th><th data-k="durum">Durum</th><th data-k="baslama">Başlama</th><th data-k="sure" class="n">Süre</th><th data-k="dogru" class="n">Doğru</th><th data-k="yanlis" class="n">Yanlış</th><th data-k="bos" class="n">Boş</th><th data-k="puan" class="n">Puan</th><th data-k="cikis" class="n">Uygulamadan çıkış</th></tr></thead>
+    <thead><tr><th data-k="sira" class="n">#</th><th data-k="ad">Ad Soyad</th><th data-k="sinif">Sınıf</th><th data-k="durum">Durum</th><th data-k="baslama">Başlama</th><th data-k="sure" class="n">Süre</th><th data-k="dogru" class="n">Doğru</th><th data-k="yanlis" class="n">Yanlış</th><th data-k="bos" class="n">Boş</th><th data-k="puan" class="n">Puan</th><th data-k="cikis" class="n">Uygulamadan çıkış</th></tr></thead>
     <tbody id="govde"></tbody>
   </table></div>
   <p class="mut" id="bos" style="margin-top:12px"></p>
@@ -137,15 +160,56 @@ function sinavlariDoldur() {
   $('otoL').classList.remove('hide');
 }
 
-function liste() {
+let sinifF = '';
+const SINIFLAR = ['Sabah', 'Öğle'];
+function liste(tumSiniflar) {
   const s = $('sinavSec').value;
-  return kayit.filter(k => !s || k.sinav === s);
+  return kayit.filter(k => (!s || k.sinav === s) && (tumSiniflar || !sinifF || k.sinif === sinifF));
+}
+
+function ozet(L) {
+  const b = L.filter(k => k.durum === 'Bitirdi');
+  const ort = f => b.length ? b.reduce((x, k) => x + Number(k[f] || 0), 0) / b.length : null;
+  return { katilan: L.length, bitiren: b.length, puan: ort('puan'), dogru: ort('dogru'), yanlis: ort('yanlis'), bos: ort('bos'), sure: ort('sure'),
+    enYuksek: b.length ? Math.max(...b.map(k => Number(k.puan || 0))) : null, enDusuk: b.length ? Math.min(...b.map(k => Number(k.puan || 0))) : null };
+}
+const yuvarla = (v, n = 1) => v == null ? '–' : (Math.round(v * 10 ** n) / 10 ** n).toLocaleString('tr-TR');
+function sinifOzetleri() {
+  const T = liste(true);
+  const gruplar = SINIFLAR.map(ad => ({ ad, o: ozet(T.filter(k => k.sinif === ad)) }));
+  const digerleri = T.filter(k => !SINIFLAR.includes(k.sinif));
+  if (digerleri.length) gruplar.push({ ad: 'Sınıfı belirtilmemiş', o: ozet(digerleri) });
+  gruplar.push({ ad: 'Genel', o: ozet(T) });
+  return gruplar;
+}
+function sinifCiz() {
+  const w = $('siniflar');
+  w.textContent = '';
+  const gruplar = sinifOzetleri();
+  $('sinifB').classList.toggle('hide', !gruplar.some(g => g.o.katilan));
+  gruplar.forEach(({ ad, o }) => {
+    const a = document.createElement('article');
+    const h = document.createElement('h3'); h.textContent = ad;
+    const sm = document.createElement('small'); sm.textContent = o.bitiren + ' / ' + o.katilan + ' bitirdi'; h.append(sm);
+    const big = document.createElement('div'); big.className = 'big'; big.textContent = yuvarla(o.puan);
+    const lb = document.createElement('div'); lb.className = 'mut'; lb.textContent = 'Ortalama puan (100 üzerinden)';
+    const m = document.createElement('div'); m.className = 'meter'; const mi = document.createElement('i'); mi.style.width = (o.puan || 0) + '%'; m.append(mi);
+    const dl = document.createElement('dl');
+    [['Ort. doğru', yuvarla(o.dogru)], ['Ort. yanlış', yuvarla(o.yanlis)], ['Ort. boş', yuvarla(o.bos)], ['Ort. süre', o.sure == null ? '–' : sureYaz(o.sure)],
+     ['En yüksek puan', o.enYuksek ?? '–'], ['En düşük puan', o.enDusuk ?? '–']].forEach(([t, v]) => {
+      const dt = document.createElement('dt'); dt.textContent = t; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd);
+    });
+    a.append(h, big, lb, m, dl);
+    if (ad === 'Genel') a.style.boxShadow = 'inset 0 0 0 2px var(--ac)';
+    w.append(a);
+  });
 }
 
 function ciz() {
   const L = liste(), bitti = L.filter(k => k.durum === 'Bitirdi');
   const ort = a => a.length ? a.reduce((x, y) => x + Number(y || 0), 0) / a.length : null;
-  $('kpi').classList.remove('hide'); $('tabloB').classList.remove('hide');
+  $('kpi').classList.remove('hide'); $('tabloB').classList.remove('hide'); $('seg').classList.remove('hide');
+  sinifCiz();
   $('kKatilan').textContent = L.length;
   $('kBitiren').textContent = bitti.length;
   $('kDevam').textContent = L.length - bitti.length;
@@ -153,7 +217,7 @@ function ciz() {
   $('kPuan').textContent = p == null ? '–' : Math.round(p);
   $('kSure').textContent = t == null ? '–' : sureYaz(t);
 
-  const deger = (k, a) => a === 'ad' ? (k.ad || '').toLocaleLowerCase('tr') : a === 'durum' ? k.durum : a === 'baslama' ? k.baslama : (k[a] === '' ? -1 : Number(k[a]));
+  const deger = (k, a) => a === 'ad' ? (k.ad || '').toLocaleLowerCase('tr') : a === 'sinif' ? (k.sinif || '') : a === 'durum' ? k.durum : a === 'baslama' ? k.baslama : (k[a] === '' ? -1 : Number(k[a]));
   const sirali = L.slice().sort((x, y) => {
     if (sirala.k === 'puan') { const d = (deger(x, 'puan') - deger(y, 'puan')) * sirala.y; if (d) return d; return deger(x, 'sure') - deger(y, 'sure'); }
     const a = deger(x, sirala.k), b = deger(y, sirala.k);
@@ -172,13 +236,13 @@ function ciz() {
     const cikis = document.createElement('span');
     cikis.textContent = k.cikis || 0;
     if (Number(k.cikis) >= 3) cikis.className = 'warn';
-    hucre(i + 1, 'n'); hucre(k.ad); hucre(etiket); hucre(saatYaz(k.baslama));
+    hucre(i + 1, 'n'); hucre(k.ad); hucre(k.sinif || '–'); hucre(etiket); hucre(saatYaz(k.baslama));
     hucre(sureYaz(k.sure), 'n'); hucre(k.dogru, 'n'); hucre(k.yanlis, 'n'); hucre(k.bos, 'n'); hucre(k.puan, 'n'); hucre(cikis, 'n');
     tr.addEventListener('click', () => { acik.has(k.oturum) ? acik.delete(k.oturum) : acik.add(k.oturum); ciz(); });
     g.append(tr);
     if (acik.has(k.oturum)) {
       const d = document.createElement('tr'); d.className = 'det';
-      const td = document.createElement('td'); td.colSpan = 10;
+      const td = document.createElement('td'); td.colSpan = 11;
       const w = document.createElement('div'); w.className = 'ans';
       if (!k.cevaplar || !k.cevaplar.length) w.textContent = 'Öğrenci henüz bitirmedi.';
       (k.cevaplar || []).forEach(c => {
@@ -213,15 +277,28 @@ function ciz() {
 
 $('girisF').addEventListener('submit', e => { e.preventDefault(); sifre = $('sifre').value.trim(); getir(); });
 $('sinavSec').addEventListener('change', ciz);
+document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => {
+  sinifF = b.dataset.f;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
+  ciz();
+}));
+$('ortKopyala').addEventListener('click', async () => {
+  const sat = [['Sınıf', 'Katılan', 'Bitiren', 'Ort. puan', 'Ort. doğru', 'Ort. yanlış', 'Ort. boş', 'Ort. süre (sn)', 'En yüksek', 'En düşük']];
+  sinifOzetleri().forEach(({ ad, o }) => sat.push([ad, o.katilan, o.bitiren, yuvarla(o.puan), yuvarla(o.dogru), yuvarla(o.yanlis), yuvarla(o.bos), o.sure == null ? '' : Math.round(o.sure), o.enYuksek ?? '', o.enDusuk ?? '']));
+  const metin = sat.map(r => r.join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(metin); $('ortKopyala').textContent = 'Kopyalandı ✓'; }
+  catch (e) { $('ortKopyala').textContent = 'Kopyalanamadı'; }
+  setTimeout(() => { $('ortKopyala').textContent = 'Ortalamaları kopyala'; }, 2000);
+});
 document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => {
   const k = th.dataset.k;
   if (k === 'sira') return;
-  sirala = sirala.k === k ? { k, y: -sirala.y } : { k, y: k === 'ad' || k === 'baslama' ? 1 : -1 };
+  sirala = sirala.k === k ? { k, y: -sirala.y } : { k, y: k === 'ad' || k === 'baslama' || k === 'sinif' ? 1 : -1 };
   ciz();
 }));
 $('kopyala').addEventListener('click', async () => {
-  const sat = [['Ad Soyad', 'Durum', 'Başlama', 'Süre (sn)', 'Doğru', 'Yanlış', 'Boş', 'Puan', 'Uygulamadan çıkış']];
-  liste().forEach(k => sat.push([k.ad, k.durum, saatYaz(k.baslama), k.sure, k.dogru, k.yanlis, k.bos, k.puan, k.cikis]));
+  const sat = [['Ad Soyad', 'Sınıf', 'Durum', 'Başlama', 'Süre (sn)', 'Doğru', 'Yanlış', 'Boş', 'Puan', 'Uygulamadan çıkış']];
+  liste().forEach(k => sat.push([k.ad, k.sinif || '', k.durum, saatYaz(k.baslama), k.sure, k.dogru, k.yanlis, k.bos, k.puan, k.cikis]));
   const metin = sat.map(r => r.map(v => String(v ?? '').replace(/\t|\n/g, ' ')).join('\t')).join('\n');
   try { await navigator.clipboard.writeText(metin); $('kopyala').textContent = 'Kopyalandı ✓'; }
   catch (e) { $('kopyala').textContent = 'Kopyalanamadı'; }

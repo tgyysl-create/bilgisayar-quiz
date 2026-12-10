@@ -88,6 +88,17 @@ input{width:100%;font:500 18px Rubik,sans-serif;padding:14px 16px;border-radius:
 .modal h2{margin:0 0 8px;font-size:22px}
 .modal .nav{margin-top:18px}
 </style>
+<div class="modal hide" id="sinifPen" role="dialog" aria-modal="true" aria-labelledby="sinifB">
+  <div class="card">
+    <h2 id="sinifB">Hangi sınıftasın?</h2>
+    <p class="note" id="sinifAd"></p>
+    <div class="nav">
+      <button class="btn" type="button" data-sinif="Sabah">Sabah</button>
+      <button class="btn" type="button" data-sinif="Öğle">Öğle</button>
+    </div>
+    <button class="link" id="sinifIptal" type="button" style="width:100%;margin-top:6px">Geri dön</button>
+  </div>
+</div>
 <div class="modal hide" id="onay" role="dialog" aria-modal="true" aria-labelledby="onayB">
   <div class="card">
     <h2 id="onayB">Sınavı bitirmek istiyor musun?</h2>
@@ -170,13 +181,13 @@ function gonder(veri) {
     method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ d: veri })
   }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r; });
 }
-const temel = () => ({ oturum: st.oturum, ad: st.ad, sinav: SINAV_ADI, cikis: st.cikis, cihaz: navigator.userAgent });
+const temel = () => ({ oturum: st.oturum, ad: st.ad, sinif: st.sinif || '', sinav: SINAV_ADI, cikis: st.cikis, cihaz: navigator.userAgent });
 
-function basla(ad) {
+function basla(ad, sinif) {
   const sira = SORULARI_KARISTIR ? karistir(SORULAR.map((_, i) => i)) : SORULAR.map((_, i) => i);
   st = {
     oturum: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-    ad, baslama: Date.now(), sira,
+    ad, sinif, baslama: Date.now(), sira,
     siklar: sira.map(i => SIKLARI_KARISTIR ? karistir(SORULAR[i].c.map((_, k) => k)) : SORULAR[i].c.map((_, k) => k)),
     cevap: sira.map(() => null), aktif: 0, cikis: 0, bitti: false, gonderildi: false
   };
@@ -188,7 +199,7 @@ function basla(ad) {
 
 function ciz() {
   const n = st.sira.length, a = st.aktif, q = SORULAR[st.sira[a]];
-  $('kim').textContent = st.ad;
+  $('kim').textContent = st.ad + (st.sinif ? ' · ' + st.sinif : '');
   $('sayac').textContent = 'Soru ' + (a + 1) + ' / ' + n;
   $('ilerleme').style.width = (st.cevap.filter(c => c !== null).length / n * 100) + '%';
   $('soru').textContent = q.s;
@@ -277,8 +288,16 @@ $('girisForm').addEventListener('submit', e => {
   const ad = $('ad').value.replace(/\s+/g, ' ').trim();
   if (ad.length < 3 || !ad.includes(' ')) { $('adHata').textContent = 'Lütfen adını ve soyadını yaz.'; $('ad').focus(); return; }
   $('adHata').textContent = '';
-  basla(ad);
+  bekleyenAd = ad;
+  $('sinifAd').textContent = ad;
+  $('sinifPen').classList.remove('hide');
 });
+let bekleyenAd = '';
+document.querySelectorAll('[data-sinif]').forEach(b => b.addEventListener('click', () => {
+  $('sinifPen').classList.add('hide');
+  basla(bekleyenAd, b.dataset.sinif);
+}));
+$('sinifIptal').addEventListener('click', () => $('sinifPen').classList.add('hide'));
 $('geri').addEventListener('click', () => { if (st.aktif > 0) { st.aktif--; yaz(); ciz(); } });
 $('ileri').addEventListener('click', () => { if (st.aktif < st.sira.length - 1) { st.aktif++; yaz(); ciz(); } else bitirSor(); });
 $('vazgec').addEventListener('click', () => $('onay').classList.add('hide'));
