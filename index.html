@@ -126,8 +126,9 @@ input{width:100%;font:500 18px Rubik,sans-serif;padding:14px 16px;border-radius:
 <script>
 {
 /* ================== AYARLAR ================== */
-// Google Apps Script "Web uygulaması" adresini buraya yapıştır (KURULUM.md 2. adım).
-const SCRIPT_URL = 'BURAYA_APPS_SCRIPT_ADRESINI_YAPISTIR';
+// Sonuçların kaydedildiği Supabase projesi (herkese açık anahtar; tabloya doğrudan erişim kapalı).
+const SUPABASE_URL = 'https://oajewkkrhwoosjbrfgkj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW';
 const SINAV_ADI = 'Pratik Bilgisayar Bilgisi - 1';
 const ALT_BASLIK = '15 soru · Kendi bildiğinle cevapla';
 const SORULARI_KARISTIR = true;   // her öğrencide soru sırası farklı
@@ -165,8 +166,9 @@ const goster = id => { for (const s of ['giris', 'sinav', 'bitti']) $(s).classLi
 const harf = i => 'ABCD'[i] || String(i + 1);
 
 function gonder(veri) {
-  if (!/^https:\/\//.test(SCRIPT_URL)) return Promise.reject(new Error('Adres ayarlanmamış'));
-  return fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(veri) });
+  return fetch(SUPABASE_URL + '/rest/v1/rpc/quiz_kaydet', {
+    method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ d: veri })
+  }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r; });
 }
 const temel = () => ({ oturum: st.oturum, ad: st.ad, sinav: SINAV_ADI, cikis: st.cikis, cihaz: navigator.userAgent });
 

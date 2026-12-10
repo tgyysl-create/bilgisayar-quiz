@@ -94,8 +94,8 @@ tr.det td{white-space:normal;background:var(--bg);font-size:14px}
 
 <script>
 {
-// index.html'deki ile AYNI Apps Script adresi.
-const SCRIPT_URL = 'BURAYA_APPS_SCRIPT_ADRESINI_YAPISTIR';
+const SUPABASE_URL = 'https://oajewkkrhwoosjbrfgkj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW';
 
 const $ = id => document.getElementById(id);
 const BASL = [...document.querySelectorAll('#tablo th')].map(t => t.textContent);
@@ -106,15 +106,16 @@ const sureYaz = s => (s === '' || s == null) ? '–' : Math.floor(s / 60) + ' dk
 const saatYaz = iso => iso ? new Date(iso).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 
 async function getir() {
-  if (!/^https:\/\//.test(SCRIPT_URL)) { $('durum').textContent = 'Önce dosyadaki SCRIPT_URL satırına Apps Script adresini yapıştır.'; return; }
   $('durum').textContent = 'Yükleniyor…';
   const zaman = setTimeout(() => { $('durum').textContent = 'Yanıt gecikiyor, bağlantını kontrol et.'; }, 10000);
   try {
-    const r = await fetch(SCRIPT_URL + '?sifre=' + encodeURIComponent(sifre));
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/quiz_sonuclari', {
+      method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre })
+    });
     const j = await r.json();
     clearTimeout(zaman);
-    if (j.hata) { $('durum').textContent = j.hata; return; }
-    kayit = j.kayitlar || [];
+    if (!r.ok) { $('durum').textContent = (j && j.message) || 'Hata oluştu'; return; }
+    kayit = Array.isArray(j) ? j : [];
     try { localStorage.setItem('bq:sifre', sifre); } catch (e) {}
     sinavlariDoldur();
     ciz();
@@ -122,7 +123,7 @@ async function getir() {
     if (!zamanlayici) zamanlayici = setInterval(() => { if ($('oto').checked) getir(); }, 15000);
   } catch (e) {
     clearTimeout(zaman);
-    $('durum').textContent = 'Sonuçlar alınamadı. Adresi ve Apps Script dağıtımını kontrol et.';
+    $('durum').textContent = 'Sonuçlar alınamadı. İnternet bağlantını kontrol et.';
   }
 }
 
