@@ -1,11 +1,13 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
-const AKTIF_SINAV = 'Donanım Birimleri - 1';
+// Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
+const AKTIF_SINAV = 'Word Giriş - 1';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
 const SINAVLAR = {
   'Pratik Bilgisayar Bilgisi - 1': {
+    kod: 'pratik',
     altBaslik: '15 soru · Kendi bildiğinle cevapla',
     sorular: [
     {s:'Yanlışlıkla sildiğin bir yazıyı geri getirmek için hangi kısayolu kullanırsın?', c:['Ctrl + Z','Ctrl + C','Ctrl + V','Ctrl + P'], d:0},
@@ -26,6 +28,7 @@ const SINAVLAR = {
   ]
   },
   'Donanım Birimleri - 1': {
+    kod: 'donanim',
     altBaslik: '20 soru · RAM, işlemci, anakart, BIOS, giriş-çıkış birimleri',
     sorular: [
     {s:'Bilgisayarın "beyni" olarak bilinen, tüm hesaplama ve işlemleri yapan donanım hangisidir?', c:['İşlemci (CPU)','RAM','Anakart','Güç kaynağı'], d:0},
@@ -49,5 +52,31 @@ const SINAVLAR = {
     {s:'Aynı anda birçok program açınca bilgisayar takılıyor. Hangi donanımı artırmak en çok işe yarar?', c:['RAM','Fare','Hoparlör','Monitörün boyutu'], d:0},
     {s:'Aşağıdakilerden hangisi bir depolama birimi DEĞİLDİR?', c:['İşlemci','Harddisk','SSD','USB bellek'], d:0}
   ]
+  },
+  'Word Giriş - 1': {
+    kod: 'word',
+    altBaslik: '20 soru · Word ekranı, sekmeler, temel işlemler',
+    sorular: [
+      {s:'Microsoft Word ne tür bir programdır?', c:['Kelime işlemci (yazı yazma) programı','Tablo hesaplama programı','Sunu hazırlama programı','Resim düzenleme programı'], d:0},
+      {s:'Word belgelerinin dosya uzantısı nedir?', c:['.docx','.xlsx','.pptx','.jpg'], d:0},
+      {s:'Word penceresinin en üstünde belgenin adının yazdığı yer neresidir?', c:['Başlık çubuğu','Durum çubuğu','Cetvel','Kaydırma çubuğu'], d:0},
+      {s:'Giriş, Ekle, Tasarım gibi sekmelerin ve düğmelerin bulunduğu alanın adı nedir?', c:['Şerit','Durum çubuğu','Başlık çubuğu','Cetvel'], d:0},
+      {s:'Kaydet ve Geri Al gibi sık kullanılan düğmelerin bulunduğu küçük çubuk hangisidir?', c:['Hızlı Erişim Araç Çubuğu','Durum çubuğu','Cetvel','Kaydırma çubuğu'], d:0},
+      {s:'Sayfa sayısı ve sözcük sayısı pencerenin en altındaki hangi çubukta görünür?', c:['Durum çubuğu','Başlık çubuğu','Şerit','Hızlı Erişim Araç Çubuğu'], d:0},
+      {s:'Yazının nereye yazılacağını gösteren yanıp sönen dik çizgiye ne denir?', c:['İmleç','Cetvel','Kenar boşluğu','Sekme'], d:0},
+      {s:'Yeni, Aç, Kaydet ve Yazdır komutları hangi menüdedir?', c:['Dosya','Giriş','Ekle','Görünüm'], d:0},
+      {s:'Kayıtlı bir belgeyi başka bir adla ya da başka bir yere kaydetmek için hangisi seçilir?', c:['Farklı Kaydet','Kaydet','Yazdır','Kapat'], d:0},
+      {s:'Yazı tipi, yazı boyutu, kalın ve italik ayarları hangi sekmededir?', c:['Giriş','Ekle','Görünüm','Düzen'], d:0},
+      {s:'Belgeye resim veya tablo eklemek için hangi sekme kullanılır?', c:['Ekle','Giriş','Görünüm','Gözden Geçir'], d:0},
+      {s:'Cetveli göstermek veya gizlemek için hangi sekmeye girilir?', c:['Görünüm','Ekle','Giriş','Tasarım'], d:0},
+      {s:'Yanlışlıkla yaptığın son işlemi geri almak için hangi kısayol kullanılır?', c:['Ctrl + Z','Ctrl + C','Ctrl + V','Ctrl + X'], d:0},
+      {s:'İmlecin SOLUNDAKİ harfi silen tuş hangisidir?', c:['Backspace','Delete','Enter','Shift'], d:0},
+      {s:'İmlecin SAĞINDAKİ harfi silen tuş hangisidir?', c:['Delete','Backspace','Enter','Tab'], d:0},
+      {s:'Yeni bir paragrafa (alt satıra) geçmek için hangi tuşa basılır?', c:['Enter','Shift','Ctrl','Esc'], d:0},
+      {s:'Bir yazının rengini veya boyutunu değiştirmeden önce ne yapmalısın?', c:['Önce yazıyı seçmeliyim','Belgeyi kapatmalıyım','Yeni sayfa açmalıyım','Belgeyi yazdırmalıyım'], d:0},
+      {s:'Başlığı sayfanın tam ortasına almak için hangi hizalama seçilir?', c:['Ortala','Sola hizala','Sağa hizala','İki yana yasla'], d:0},
+      {s:'Yazdığın bir kelimenin altında kırmızı dalgalı çizgi çıktı. Bu ne anlama gelir?', c:['Kelimede yazım hatası olabilir','Kelime kalın yapılmış','Kelimeye bağlantı eklenmiş','Kelime silinecek'], d:0},
+      {s:'Yazının boyutunu değiştirmeden sayfayı ekranda büyük veya küçük görmek için ne kullanılır?', c:['Yakınlaştırma (Yakınlaştır / Uzaklaştır)','Yazı tipi boyutu','Cetvel','Kenar boşlukları'], d:0}
+    ]
   }
 };

@@ -150,14 +150,16 @@ input{width:100%;font:500 18px Rubik,sans-serif;padding:14px 16px;border-radius:
 const SUPABASE_URL = 'https://oajewkkrhwoosjbrfgkj.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW';
 // Sınav ve sorular sorular.js dosyasında.
-const SINAV_ADI = AKTIF_SINAV;
-const ALT_BASLIK = SINAVLAR[AKTIF_SINAV].altBaslik;
+// Linkte ?s=word gibi bir kod varsa o sınav, yoksa AKTIF_SINAV açılır.
+const LINK_KODU = new URLSearchParams(location.search).get('s');
+const SINAV_ADI = Object.keys(SINAVLAR).find(k => SINAVLAR[k].kod === LINK_KODU) || AKTIF_SINAV;
+const ALT_BASLIK = SINAVLAR[SINAV_ADI].altBaslik;
 const SORULARI_KARISTIR = true;   // her öğrencide soru sırası farklı
 const SIKLARI_KARISTIR = true;    // her öğrencide şık sırası farklı
 const PUANI_OGRENCIYE_GOSTER = true; // bitince doğru/yanlış sayısını öğrenci görsün mü?
 const YANLISLARI_GOSTER = true;      // bitince yanlış ve boş soruları doğru cevaplarıyla listele
 
-const SORULAR = SINAVLAR[AKTIF_SINAV].sorular;
+const SORULAR = SINAVLAR[SINAV_ADI].sorular;
 /* ============================================= */
 
 const $ = id => document.getElementById(id);
