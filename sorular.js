@@ -55,14 +55,14 @@ const SINAVLAR = {
   },
   'Word Giriş - 1': {
     kod: 'word',
-    altBaslik: '20 soru · Word ekranı, sekmeler, temel işlemler',
+    altBaslik: '20 soru · Word sekmeleri ve temel işlemler',
     sorular: [
       {s:'Microsoft Word ne tür bir programdır?', c:['Kelime işlemci (yazı yazma) programı','Tablo hesaplama programı','Sunu hazırlama programı','Resim düzenleme programı'], d:0},
       {s:'Word belgelerinin dosya uzantısı nedir?', c:['.docx','.xlsx','.pptx','.jpg'], d:0},
-      {s:'Word penceresinin en üstünde belgenin adının yazdığı yer neresidir?', c:['Başlık çubuğu','Durum çubuğu','Cetvel','Kaydırma çubuğu'], d:0},
-      {s:'Giriş, Ekle, Tasarım gibi sekmelerin ve düğmelerin bulunduğu alanın adı nedir?', c:['Şerit','Durum çubuğu','Başlık çubuğu','Cetvel'], d:0},
+      {s:'Belgeyi kâğıda basmak için hangi komut kullanılır?', c:['Yazdır','Kaydet','Aç','Yeni'], d:0},
+      {s:'Bir kelimeyi fareyle hızlıca seçmek için ne yapılır?', c:['Kelimenin üzerine çift tıklanır','Kelimenin üzerine sağ tıklanır','Klavyede Enter\'a basılır','Fare tekerleği çevrilir'], d:0},
       {s:'Kaydet ve Geri Al gibi sık kullanılan düğmelerin bulunduğu küçük çubuk hangisidir?', c:['Hızlı Erişim Araç Çubuğu','Durum çubuğu','Cetvel','Kaydırma çubuğu'], d:0},
-      {s:'Sayfa sayısı ve sözcük sayısı pencerenin en altındaki hangi çubukta görünür?', c:['Durum çubuğu','Başlık çubuğu','Şerit','Hızlı Erişim Araç Çubuğu'], d:0},
+      {s:'Kaydetmediğin bir belgeyi kapatmak istediğinde Word ne yapar?', c:['Kaydetmek isteyip istemediğini sorar','Belgeyi kendiliğinden siler','Bilgisayarı kapatır','Belgeyi yazdırır'], d:0},
       {s:'Yazının nereye yazılacağını gösteren yanıp sönen dik çizgiye ne denir?', c:['İmleç','Cetvel','Kenar boşluğu','Sekme'], d:0},
       {s:'Yeni, Aç, Kaydet ve Yazdır komutları hangi menüdedir?', c:['Dosya','Giriş','Ekle','Görünüm'], d:0},
       {s:'Kayıtlı bir belgeyi başka bir adla ya da başka bir yere kaydetmek için hangisi seçilir?', c:['Farklı Kaydet','Kaydet','Yazdır','Kapat'], d:0},
