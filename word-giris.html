@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Giriş Sekmesi — Düğmeler ve İşlevleri</title>
+<meta name="theme-color" content="#185abd">
+<style>
+/* VOICE: sınıfta anlatılan sade bir ders. IDEA: Word'ün kendi Giriş şeridi; her düğme dokununca kâğıt üzerinde sonucunu gösterir.
+   PICTURE: üstte şerit, altında "Önce → Sonra" iki kâğıt. COLOUR: Word mavisi, şerit grisi, kâğıt beyazı, vurgu sarısı.
+   TYPE: Segoe UI / sistem yazısı (Word gibi). LAYOUT: başlık, şerit + açıklama, tüm düğmeler listesi, quiz bağlantısı. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#11151f);--ink:light-dark(#1b1f2a,#e9edf6);--mut:light-dark(#5d6577,#9aa3b8);--card:light-dark(#fff,#1a2030);--line:light-dark(#dde2ec,#2b3346);--blue:#185abd;--blue2:light-dark(#dce8fb,#1d3260);--rib:light-dark(#f8f9fb,#1f2636)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(4vw,14px);max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.06;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,28px);margin:0 0 6px;line-height:1.15}
+.mut{color:var(--mut)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f2b400;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.logo{flex:none;width:52px;height:52px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 28px "Segoe UI",sans-serif;box-shadow:0 4px 0 #0f3f86}
+.lead{font-size:17px;max-width:62ch;margin:10px 0 0}
+</style>
+<header class="band" style="padding-bottom:8px">
+  <div class="top"><div class="logo" aria-hidden="true">W</div><span class="mut">Bilgisayar dersi · Word'e giriş</span></div>
+  <h1>Giriş sekmesi: hangi düğme ne yapar?</h1>
+  <p class="lead">Word'de en çok kullandığımız düğmeler <b>Giriş</b> sekmesindedir. Aşağıdaki şeritten bir düğmeye dokun; ne işe yaradığını ve yazının <b>önce</b> ve <b>sonra</b> nasıl göründüğünü gör.</p>
+</header>
+
+<style>
+.ribwrap{background:var(--card);border-radius:16px;box-shadow:0 1px 0 var(--line),0 14px 34px -22px rgba(10,30,80,.45);overflow:hidden}
+.tabs{display:flex;gap:2px;padding:8px 12px 0;background:var(--blue);color:#fff;font-size:14px;overflow-x:auto}
+.tabs span{flex:none;padding:7px 14px;border-radius:8px 8px 0 0;white-space:nowrap;opacity:.8}
+.tabs span.on{background:var(--rib);color:var(--ink);opacity:1;font-weight:700}
+.rib{display:flex;overflow-x:auto;background:var(--rib);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.grp{flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);padding:8px 8px 4px}
+.grp .bt{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:2px;align-items:center;flex:1}
+.grp label{display:block;text-align:center;font-size:12px;color:var(--mut);padding-top:4px;white-space:nowrap}
+.b{appearance:none;border:1px solid transparent;background:none;border-radius:6px;min-width:36px;height:36px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-size:15px;line-height:1}
+.b:hover{background:var(--blue2)}
+.b.on{background:var(--blue2);border-color:var(--blue)}
+.b.big{grid-row:span 2;flex-direction:column;height:76px;min-width:58px;font-size:12px}
+.b.drop{justify-content:space-between;border-color:var(--line);background:var(--card);min-width:96px;font-size:14px}
+.b.drop.sm{min-width:48px}
+.b svg{width:22px;height:22px}.b.big svg{width:32px;height:32px}
+.swipe{font-size:13px;color:var(--mut);padding:6px 14px;display:none}
+@media(max-width:900px){.swipe{display:block}}
+</style>
+<section class="band" style="padding-top:8px" aria-label="Giriş şeridi">
+  <div class="ribwrap">
+    <div class="tabs" aria-hidden="true"><span>Dosya</span><span class="on">Giriş</span><span>Ekle</span><span>Tasarım</span><span>Düzen</span><span>Başvurular</span><span>Gözden Geçir</span><span>Görünüm</span></div>
+    <div class="rib" id="serit"></div>
+    <div class="swipe">← Şeridi parmağınla sağa sola kaydır →</div>
+  </div>
+</section>
+
+<style>
+.detay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"b k" "n k";grid-template-rows:auto 1fr;gap:clamp(16px,3vw,28px) clamp(16px,3vw,32px);align-items:start}
+.bilgi{grid-area:b}.kagitlar{grid-area:k}.nav{grid-area:n}
+.bilgi .chip{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:var(--blue2);padding:3px 10px;border-radius:99px}
+.bilgi h2{display:flex;align-items:center;gap:12px;margin:12px 0 8px;font-size:clamp(26px,4vw,36px)}
+.bilgi h2 .ik{flex:none;width:56px;height:56px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 2px var(--blue);display:grid;place-items:center;font-size:22px}
+.bilgi h2 .ik svg{width:30px;height:30px}
+.bilgi p{font-size:18px;margin:0 0 10px}
+.ipucu{font-size:15px;color:var(--mut);border-left:3px solid #f2b400;padding:4px 0 4px 12px;margin:14px 0 0}
+.nav{display:flex;align-items:center;gap:10px}
+.nav button{appearance:none;border:0;background:var(--blue);color:#fff;border-radius:10px;min-height:44px;padding:8px 16px;font-weight:600;cursor:pointer}
+.nav button.g{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.nav span{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.kagitlar{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:center;gap:8px}
+.kagit{background:#fff;color:#1b1f2a;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 28px -18px rgba(0,0,0,.45);min-height:220px;padding:18px 18px 22px;font:16px/1.5 Calibri,Carlito,"Segoe UI",sans-serif;position:relative}
+.kagit b.t{position:absolute;top:-11px;left:12px;font:700 12px "Segoe UI",sans-serif;background:#1b1f2a;color:#fff;padding:3px 10px;border-radius:99px;letter-spacing:.02em}
+.kagit.son b.t{background:var(--blue)}
+.kagit.son .ic{animation:gel .45s ease-out}
+@keyframes gel{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ok{font-size:26px;color:var(--blue);text-align:center}
+.sel{background:#b4d3ff}
+.cur{display:inline-block;width:2px;height:1.1em;background:#1b1f2a;vertical-align:-3px;animation:yan 1s steps(1) infinite}
+@keyframes yan{50%{opacity:0}}
+.gone{display:inline-block;width:0;overflow:hidden;white-space:nowrap}
+.yeni{background:#fff4b0}
+.pano{display:inline-block;font-size:13px;margin-top:14px;padding:4px 10px;border-radius:6px;background:#eef2f8;color:#47506a}
+@media(max-width:760px){.detay{grid-template-columns:minmax(0,1fr);grid-template-areas:"b" "k" "n";grid-template-rows:auto}.kagitlar{grid-template-columns:minmax(0,1fr)}.ok{transform:rotate(90deg);height:24px}.kagit{min-height:150px}}
+</style>
+<section class="band" style="padding-top:8px">
+  <div class="detay">
+    <div class="bilgi" aria-live="polite">
+      <span class="chip" id="dGrup"></span>
+      <h2><span class="ik" id="dIk"></span><span id="dAd"></span></h2>
+      <p id="dAcik"></p>
+      <p class="ipucu" id="dIpucu"></p>
+    </div>
+    <div class="nav">
+      <button class="g" id="geri" type="button">← Önceki</button>
+      <button id="ileri" type="button">Sonraki →</button>
+      <span id="sayac"></span>
+    </div>
+    <div class="kagitlar">
+      <div class="kagit"><b class="t">ÖNCE</b><div class="ic" id="dOnce"></div></div>
+      <div class="ok" aria-hidden="true">→</div>
+      <div class="kagit son"><b class="t">SONRA</b><div class="ic" id="dSonra"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.liste{display:flex;flex-direction:column;gap:28px}
+.liste h3{margin:0 0 4px;font-size:20px}
+.liste .gacik{margin:0 0 12px;color:var(--mut);font-size:15px}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.kart{appearance:none;text-align:left;border:0;background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 1px 0 var(--line);display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 12px;grid-template-rows:auto 1fr;align-content:start;align-items:start;cursor:pointer}
+.kart:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+.kart .ik{grid-row:span 2;width:40px;height:40px;border-radius:8px;background:var(--rib);display:grid;place-items:center;font-size:16px}
+.kart .ik svg{width:22px;height:22px}
+.kart b{font-size:16px}
+.kart span{font-size:14px;color:var(--mut);line-height:1.4}
+</style>
+<section class="band">
+  <h2>Tüm düğmeler, gruplara göre</h2>
+  <p class="mut" style="margin:0 0 22px">Giriş sekmesi beş gruba ayrılır. Grubun adı şeridin altında yazar. Bir karta dokununca yukarıda örneğini gösterir.</p>
+  <div class="liste" id="liste"></div>
+</section>
+
+<style>
+.son-b{background:var(--blue);color:#fff;border-radius:20px;padding:clamp(22px,4vw,40px);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.son-b h2{margin:0;color:#fff}
+.son-b p{margin:6px 0 0;opacity:.9}
+.son-b a{display:inline-flex;align-items:center;min-height:52px;padding:12px 22px;border-radius:12px;background:#fff;color:var(--blue);font-weight:700;text-decoration:none;box-shadow:0 4px 0 #0f3f86}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="son-b">
+    <div><h2>Kendini dene</h2><p>Word Giriş quiz'ini çöz, bakalım kaç doğru yapacaksın.</p></div>
+    <a href="./?s=word">Quiz'e başla →</a>
+  </div>
+</section>
+
+<script>
+{
+const S = (d, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const hiza = w => S(w.map((x, i) => `<path d="M${x[0]} ${5 + i * 4.7}H${x[1]}"/>`).join(''));
+const I = {
+  yapistir: S('<rect x="5" y="4" width="14" height="17" rx="2" fill="#f5d48c" stroke="#9a7420"/><rect x="9" y="2.5" width="6" height="4" rx="1" fill="#fff" stroke="#555"/><rect x="9" y="10" width="11" height="12" rx="1" fill="#fff" stroke="#185abd"/>'),
+  kes: S('<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 19 3M16 16 5 3"/>'),
+  kopyala: S('<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>'),
+  boyaci: S('<rect x="4" y="3" width="15" height="6" rx="1.5" fill="#f2b400" stroke="#8a6a00"/><path d="M19 6h2v5h-9v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/>'),
+  buyut: '<span style="font-weight:700;font-size:17px">A</span><span style="font-size:10px">▲</span>',
+  kucult: '<span style="font-weight:700;font-size:13px">A</span><span style="font-size:10px">▼</span>',
+  aa: '<span style="font-size:16px">Aa</span>',
+  temizle: S('<path d="M5 19 10 5h2l5 14M7 14h8"/><path d="m15 16 6 6M21 16l-6 6" stroke="#d23a2a"/>'),
+  kalin: '<span style="font-weight:900;font-size:18px">K</span>',
+  italik: '<span style="font-style:italic;font-family:Georgia,serif;font-size:19px">T</span>',
+  alti: '<span style="text-decoration:underline;font-size:18px">A</span>',
+  ustu: '<span style="text-decoration:line-through;font-size:14px">abc</span>',
+  alts: '<span style="font-size:16px">x<sub style="font-size:10px">2</sub></span>',
+  usts: '<span style="font-size:16px">x<sup style="font-size:10px">2</sup></span>',
+  vurgu: S('<path d="m6 15 9-9 3 3-9 9H6z"/><path d="M4 21h16" stroke="#f7e400" stroke-width="4"/>'),
+  renk: '<span style="display:flex;flex-direction:column;align-items:center;line-height:1"><span style="font-weight:700;font-size:16px">A</span><span style="width:18px;height:4px;background:#d23a2a;margin-top:1px"></span></span>',
+  madde: S('<circle cx="5" cy="6" r="1.3" fill="currentColor"/><circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="5" cy="18" r="1.3" fill="currentColor"/><path d="M10 6h10M10 12h10M10 18h10"/>'),
+  numara: S('<path d="M10 6h10M10 12h10M10 18h10"/><text x="2.5" y="8.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">1</text><text x="2.5" y="14.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">2</text><text x="2.5" y="20.5" font-size="7" fill="currentColor" stroke="none" font-family="sans-serif">3</text>'),
+  azalt: S('<path d="M11 5h9M11 10h9M11 15h9M4 20h16M7 8l-3 3 3 3"/>'),
+  artir: S('<path d="M11 5h9M11 10h9M11 15h9M4 20h16M4 8l3 3-3 3"/>'),
+  sola: hiza([[4, 20], [4, 15], [4, 20], [4, 13]]),
+  orta: hiza([[4, 20], [7, 17], [4, 20], [8, 16]]),
+  saga: hiza([[4, 20], [9, 20], [4, 20], [11, 20]]),
+  yasla: hiza([[4, 20], [4, 20], [4, 20], [4, 20]]),
+  aralik: S('<path d="M12 5h8M12 10h8M12 15h8M12 20h8M5 4v17M3 6l2-2 2 2M3 19l2 2 2-2"/>'),
+  golge: S('<path d="m5 13 7-7 6 6-7 7z"/><path d="M18 14s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4z" fill="#185abd" stroke="none"/><path d="M3 22h18" stroke="#185abd" stroke-width="3"/>'),
+  kenar: S('<rect x="4" y="4" width="16" height="16" stroke-dasharray="2 2.5"/><path d="M4 20h16" stroke-width="3"/>'),
+  tumu: '<span style="font-size:18px;font-weight:700">¶</span>',
+  stil: '<span style="font-size:14px;color:#185abd;font-weight:600">Başlık 1</span>',
+  bul: S('<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>'),
+  degistir: S('<path d="M4 8h12l-3-3M20 16H8l3 3"/><text x="2" y="22" font-size="7" stroke="none" fill="currentColor" font-family="sans-serif">ac</text>'),
+  sec: S('<path d="M5 3l12 8-5 1-2 5z" fill="currentColor" stroke="none"/><path d="M14 16h7M14 20h7"/>')
+};
+
+const P = 'Bilgisayar, verileri işleyen bir makinedir. Klavye ve fare ile bilgi gireriz, ekrandan sonucu görürüz.';
+const B = [
+  { g: 'Pano', id: 'yapistir', ad: 'Yapıştır', big: 1, a: 'Kestiğin ya da kopyaladığın şeyi imlecin olduğu yere koyar.', ip: 'Önce bir şeyi Kes veya Kopyala; sonra imleci istediğin yere götürüp Yapıştır\'a bas.',
+    o: 'Bugün hava <span class="cur"></span><br><span class="pano">Panoda: “çok güzel”</span>', s: 'Bugün hava <span class="yeni">çok güzel</span>.' },
+  { g: 'Pano', id: 'kes', ad: 'Kes', a: 'Seçili yazıyı yerinden kaldırır ve panoya (geçici hafızaya) alır.', ip: 'Kesilen yazı kaybolmaz; Yapıştır ile başka bir yere taşıyabilirsin.',
+    o: 'Bugün hava <span class="sel">çok güzel</span>.', s: 'Bugün hava .<br><span class="pano">Panoda: “çok güzel”</span>' },
+  { g: 'Pano', id: 'kopyala', ad: 'Kopyala', a: 'Seçili yazının bir kopyasını panoya alır. Yazı yerinde kalır.', ip: 'Kes ile farkı: Kes yazıyı yerinden kaldırır, Kopyala yerinde bırakır.',
+    o: 'Bugün hava <span class="sel">çok güzel</span>.', s: 'Bugün hava çok güzel.<br><span class="pano">Panoda: “çok güzel”</span>' },
+  { g: 'Pano', id: 'boyaci', ad: 'Biçim Boyacısı', a: 'Bir yazının biçimini (rengini, kalınlığını, boyutunu) kopyalar ve başka bir yazıya sürer.', ip: 'Biçimli yazıyı seç, fırçaya bas, sonra biçimi vermek istediğin yazının üzerinden geç.',
+    o: '<b style="color:#c0392b;font-size:20px">Önemli</b> notlar ve <span class="sel">diğer notlar</span>', s: '<b style="color:#c0392b;font-size:20px">Önemli</b> notlar ve <b style="color:#c0392b;font-size:20px">diğer notlar</b>' },
+  { g: 'Yazı Tipi', id: 'yazitipi', ad: 'Yazı tipi', drop: 'Calibri', a: 'Harflerin şeklini değiştirir. Listeden Calibri, Times New Roman, Arial gibi bir yazı tipi seçilir.', ip: 'Okul ödevlerinde genelde Calibri, Arial veya Times New Roman kullanılır.',
+    o: '<span class="sel" style="font-size:22px">Merhaba Dünya</span>', s: '<span style="font-size:22px;font-family:\'Times New Roman\',Georgia,serif">Merhaba Dünya</span><br><span style="font-size:22px;font-family:\'Comic Sans MS\',\'Comic Neue\',cursive">Merhaba Dünya</span>' },
+  { g: 'Yazı Tipi', id: 'boyut', ad: 'Yazı tipi boyutu', drop: '11', sm: 1, a: 'Harflerin büyüklüğünü ayarlar. Sayı büyüdükçe yazı büyür.', ip: 'Normal yazılar için 11–12, başlıklar için 16–20 boyutu uygundur.',
+    o: '<span class="sel" style="font-size:15px">Merhaba (11)</span>', s: '<span style="font-size:32px">Merhaba (24)</span>' },
+  { g: 'Yazı Tipi', id: 'buyut', ad: 'Yazı tipini büyüt', a: 'Her basışta seçili yazıyı bir adım büyütür.', ip: 'Boyut listesini açmadan hızlıca büyütmek için kullanılır.',
+    o: '<span class="sel" style="font-size:16px">Başlık</span>', s: '<span style="font-size:20px">Başlık</span> → <span style="font-size:26px">Başlık</span>' },
+  { g: 'Yazı Tipi', id: 'kucult', ad: 'Yazı tipini küçült', a: 'Her basışta seçili yazıyı bir adım küçültür.', ip: 'Büyüt düğmesinin tersi.',
+    o: '<span class="sel" style="font-size:26px">Not</span>', s: '<span style="font-size:20px">Not</span> → <span style="font-size:15px">Not</span>' },
+  { g: 'Yazı Tipi', id: 'aa', ad: 'Büyük/Küçük Harf Değiştir', a: 'Seçili yazıyı tümü büyük harf, tümü küçük harf ya da kelimelerin ilk harfi büyük olacak şekilde değiştirir.', ip: 'Yanlışlıkla Caps Lock açıkken yazdıysan yeniden yazmana gerek yok.',
+    o: '<span class="sel">kumluca ortaokulu</span>', s: 'KUMLUCA ORTAOKULU<br>Kumluca Ortaokulu' },
+  { g: 'Yazı Tipi', id: 'temizle', ad: 'Tüm Biçimlendirmeyi Temizle', a: 'Seçili yazıdaki bütün biçimleri (renk, kalınlık, alt çizgi, boyut) siler; yazı düz hale gelir.', ip: 'Biçimler karıştıysa yazıyı silmeden temizlemenin en kolay yolu.',
+    o: '<span class="sel"><b><i><u style="color:#c0392b;font-size:22px">Karışık yazı</u></i></b></span>', s: 'Karışık yazı' },
+  { g: 'Yazı Tipi', id: 'kalin', ad: 'Kalın', a: 'Seçili yazıyı kalın (koyu) yapar. Türkçe Word\'de düğmenin üzerinde K yazar.', ip: 'Önemli kelimeleri öne çıkarmak için kullanılır. Tekrar basınca kalınlık kalkar.',
+    o: 'Bu kelime <span class="sel">önemli</span>.', s: 'Bu kelime <b>önemli</b>.' },
+  { g: 'Yazı Tipi', id: 'italik', ad: 'İtalik', a: 'Seçili yazıyı sağa doğru yatık yapar. Türkçe Word\'de düğmenin üzerinde T yazar.', ip: 'Kitap adları ve yabancı kelimeler için kullanılır.',
+    o: 'En sevdiğim kitap <span class="sel">Küçük Prens</span>.', s: 'En sevdiğim kitap <i>Küçük Prens</i>.' },
+  { g: 'Yazı Tipi', id: 'alti', ad: 'Altı Çizili', a: 'Seçili yazının altına çizgi çeker. Türkçe Word\'de düğmenin üzerinde A yazar.', ip: 'Yanındaki küçük oktan çift çizgi gibi farklı çizgiler seçilebilir.',
+    o: 'Ödev <span class="sel">cuma</span> günü teslim edilecek.', s: 'Ödev <u>cuma</u> günü teslim edilecek.' },
+  { g: 'Yazı Tipi', id: 'ustu', ad: 'Üstü Çizili', a: 'Seçili yazının ortasından çizgi geçirir.', ip: 'İndirimdeki eski fiyatı ya da yapılmış işleri göstermek için kullanılır.',
+    o: 'Fiyat: <span class="sel">120 TL</span> 99 TL', s: 'Fiyat: <s>120 TL</s> <b>99 TL</b>' },
+  { g: 'Yazı Tipi', id: 'alts', ad: 'Alt Simge', a: 'Seçili karakteri küçültüp satırın altına indirir.', ip: 'Kimyasal formüllerde kullanılır: H₂O, CO₂.',
+    o: 'Suyun formülü H<span class="sel">2</span>O', s: 'Suyun formülü H<sub>2</sub>O' },
+  { g: 'Yazı Tipi', id: 'usts', ad: 'Üst Simge', a: 'Seçili karakteri küçültüp satırın üstüne çıkarır.', ip: 'Üslü sayılarda ve birimlerde kullanılır: 2³, m².',
+    o: 'Odanın alanı 20 m<span class="sel">2</span>', s: 'Odanın alanı 20 m<sup>2</sup>' },
+  { g: 'Yazı Tipi', id: 'vurgu', ad: 'Metin Vurgu Rengi', a: 'Seçili yazının arkasını fosforlu kalem gibi renklendirir.', ip: 'Renk değiştirmek için düğmenin yanındaki küçük oka bas.',
+    o: 'Sınav <span class="sel">20 Aralık</span> tarihinde.', s: 'Sınav <span style="background:#ffef3a">20 Aralık</span> tarihinde.' },
+  { g: 'Yazı Tipi', id: 'renk', ad: 'Yazı Tipi Rengi', a: 'Seçili yazının harflerinin rengini değiştirir.', ip: 'Vurgu rengi arkayı boyar, yazı tipi rengi harflerin kendisini boyar.',
+    o: '<span class="sel">Dikkat!</span> Kablolara dokunma.', s: '<b style="color:#d23a2a">Dikkat!</b> Kablolara dokunma.' },
+  { g: 'Paragraf', id: 'madde', ad: 'Madde İşaretleri', a: 'Seçili satırların başına nokta gibi işaretler koyarak liste yapar.', ip: 'Sırası önemli olmayan listeler için kullanılır.',
+    o: '<span class="sel">Klavye<br>Fare<br>Mikrofon</span>', s: '<ul style="margin:0;padding-left:22px"><li>Klavye</li><li>Fare</li><li>Mikrofon</li></ul>' },
+  { g: 'Paragraf', id: 'numara', ad: 'Numaralandırma', a: 'Seçili satırları 1, 2, 3 diye numaralı liste yapar.', ip: 'Sırası önemli olan adımlar için kullanılır.',
+    o: '<span class="sel">Bilgisayarı aç<br>Word\'ü başlat<br>Yazını yaz</span>', s: '<ol style="margin:0;padding-left:24px"><li>Bilgisayarı aç</li><li>Word\'ü başlat</li><li>Yazını yaz</li></ol>' },
+  { g: 'Paragraf', id: 'azalt', ad: 'Girintiyi Azalt', a: 'Paragrafı sola, kenara doğru yaklaştırır.', ip: 'Girintiyi Artır düğmesinin tersi.',
+    o: '<p style="margin:0 0 0 48px"><span class="sel">Bu paragraf içeride duruyor.</span></p>', s: '<p style="margin:0">Bu paragraf içeride duruyor.</p>' },
+  { g: 'Paragraf', id: 'artir', ad: 'Girintiyi Artır', a: 'Paragrafı sağa, içeriye doğru kaydırır.', ip: 'Alıntıları ya da alt maddeleri içeri almak için kullanılır.',
+    o: '<p style="margin:0"><span class="sel">Bu paragraf kenarda duruyor.</span></p>', s: '<p style="margin:0 0 0 48px">Bu paragraf kenarda duruyor.</p>' },
+  { g: 'Paragraf', id: 'sola', ad: 'Sola Hizala', a: 'Paragrafın satırlarını sol kenara dayar. Word\'de normal hali budur.', ip: 'Günlük yazıların çoğu sola hizalıdır.',
+    o: `<p style="margin:0;text-align:center" class="sel">${P}</p>`, s: `<p style="margin:0;text-align:left">${P}</p>` },
+  { g: 'Paragraf', id: 'orta', ad: 'Ortala', a: 'Satırları sayfanın tam ortasına yerleştirir.', ip: 'Başlıklar ve davetiyeler genelde ortalanır.',
+    o: '<p style="margin:0" class="sel">Bilgisayarın Parçaları</p>', s: '<p style="margin:0;text-align:center">Bilgisayarın Parçaları</p>' },
+  { g: 'Paragraf', id: 'saga', ad: 'Sağa Hizala', a: 'Satırları sağ kenara dayar.', ip: 'Dilekçelerde tarih ve imza kısmı sağa hizalanır.',
+    o: '<p style="margin:0" class="sel">11.12.2026</p>', s: '<p style="margin:0;text-align:right">11.12.2026</p>' },
+  { g: 'Paragraf', id: 'yasla', ad: 'İki Yana Yasla', a: 'Satırları hem sola hem sağa dayar; paragrafın iki kenarı da düz olur.', ip: 'Kitap ve gazetelerdeki gibi düzgün bir görünüm verir.',
+    o: `<p style="margin:0" class="sel">${P}</p>`, s: `<p style="margin:0;text-align:justify;hyphens:auto" lang="tr">${P}</p>` },
+  { g: 'Paragraf', id: 'aralik', ad: 'Satır ve Paragraf Aralığı', a: 'Satırların arasındaki boşluğu ayarlar (1,0 – 1,5 – 2,0 gibi).', ip: 'Ödevlerde okunaklı olması için genelde 1,5 aralık istenir.',
+    o: `<p style="margin:0;line-height:1.15" class="sel">${P}</p>`, s: `<p style="margin:0;line-height:2.1">${P}</p>` },
+  { g: 'Paragraf', id: 'golge', ad: 'Gölgelendirme', a: 'Paragrafın ya da seçili yazının arka planını renklendirir.', ip: 'Önemli bir bilgi kutusu oluşturmak için kullanılır.',
+    o: '<p style="margin:0" class="sel">Not: Sınavda hesap makinesi kullanılmaz.</p>', s: '<p style="margin:0;background:#dce8fb;padding:4px 6px">Not: Sınavda hesap makinesi kullanılmaz.</p>' },
+  { g: 'Paragraf', id: 'kenar', ad: 'Kenarlıklar', a: 'Paragrafın etrafına ya da altına çizgi çeker.', ip: 'Yanındaki oktan sadece alt kenarlık, dış kenarlıklar gibi seçenekler seçilir.',
+    o: '<p style="margin:0" class="sel">Ad Soyad: ...............</p>', s: '<p style="margin:0;border:2px solid #1b1f2a;padding:6px 8px">Ad Soyad: ...............</p>' },
+  { g: 'Paragraf', id: 'tumu', ad: 'Tümünü Göster (¶)', a: 'Normalde görünmeyen işaretleri gösterir: boşlukları nokta (·), Enter\'ları ¶ işaretiyle.', ip: 'Bu işaretler yazıcıdan çıkmaz; sadece ekranda düzeni kontrol etmek içindir.',
+    o: 'Merhaba dünya.<br>Nasılsın?', s: 'Merhaba<span style="color:#185abd">·</span>dünya.<span style="color:#185abd">¶</span><br>Nasılsın?<span style="color:#185abd">¶</span>' },
+  { g: 'Stiller', id: 'stil', ad: 'Stiller (Başlık 1)', a: 'Hazır biçimlerdir. Bir başlığa "Başlık 1" stilini verince yazı tipi, boyut ve renk birden değişir.', ip: 'Stillerle yapılan başlıklar daha sonra otomatik içindekiler tablosunda kullanılabilir.',
+    o: '<span class="sel">Giriş Birimleri</span><br>Klavye ve fare giriş birimidir.', s: '<span style="font:600 26px Calibri,Carlito,sans-serif;color:#185abd">Giriş Birimleri</span><br>Klavye ve fare giriş birimidir.' },
+  { g: 'Düzenleme', id: 'bul', ad: 'Bul', a: 'Belgede bir kelimeyi arar ve bulduğu her yeri işaretler.', ip: 'Uzun belgelerde bir kelimeyi gözle aramak yerine Bul kullanılır.',
+    o: '<span class="pano" style="margin:0 0 8px">Ara: fare</span><br>Klavye ve fare giriş birimidir. Kablosuz fare pil ile çalışır.', s: '<span class="pano" style="margin:0 0 8px">Ara: fare · 2 sonuç</span><br>Klavye ve <span style="background:#ffef3a">fare</span> giriş birimidir. Kablosuz <span style="background:#ffef3a">fare</span> pil ile çalışır.' },
+  { g: 'Düzenleme', id: 'degistir', ad: 'Değiştir', a: 'Belgedeki bir kelimeyi, istediğin başka bir kelimeyle değiştirir; istersen hepsini birden.', ip: '"Tümünü Değiştir" ile belgedeki aynı kelimelerin hepsi tek seferde değişir.',
+    o: '<span class="pano" style="margin:0 0 8px">Ara: kedi → Değiştir: köpek</span><br>Benim bir kedim var. Kedi çok oyuncu.', s: '<span class="pano" style="margin:0 0 8px">2 değişiklik yapıldı</span><br>Benim bir <span class="yeni">köpeğ</span>im var. <span class="yeni">Köpek</span> çok oyuncu.' },
+  { g: 'Düzenleme', id: 'sec', ad: 'Seç (Tümünü Seç)', a: 'Belgedeki bütün yazıyı tek seferde seçer.', ip: 'Tüm belgenin yazı tipini birden değiştirmek istediğinde önce Tümünü Seç kullanılır.',
+    o: 'Birinci satır.<br>İkinci satır.<br>Üçüncü satır.', s: '<span class="sel">Birinci satır.<br>İkinci satır.<br>Üçüncü satır.</span>' }
+];
+const GRUP_ACIK = {
+  'Pano': 'Kes, kopyala, yapıştır işlemleri. Pano, kopyaladığımız şeyin geçici olarak beklediği yerdir.',
+  'Yazı Tipi': 'Harflerin şekli, boyutu, rengi ve kalın/italik/altı çizili gibi görünüşü.',
+  'Paragraf': 'Satırların hizası, listeler, girintiler ve satır aralıkları.',
+  'Stiller': 'Başlık ve normal metin için hazır biçimler.',
+  'Düzenleme': 'Belgede kelime bulma, değiştirme ve seçme.'
+};
+const GRUPLAR = Object.keys(GRUP_ACIK);
+const $ = id => document.getElementById(id);
+let aktif = 0;
+
+$('serit').innerHTML = GRUPLAR.map(g => {
+  const bs = B.map((b, i) => ({ b, i })).filter(x => x.b.g === g);
+  const btn = ({ b, i }) => `<button type="button" class="b${b.big ? ' big' : ''}${b.drop ? ' drop' : ''}${b.sm ? ' sm' : ''}" data-i="${i}" title="${b.ad}" aria-label="${b.ad}">${b.drop ? `<span>${b.drop}</span><span style="font-size:10px">▾</span>` : I[b.id]}${b.big ? `<span>${b.ad}</span>` : ''}</button>`;
+  return `<div class="grp"><div class="bt">${bs.map(btn).join('')}</div><label>${g}</label></div>`;
+}).join('');
+
+$('liste').innerHTML = GRUPLAR.map(g => `<div><h3>${g}</h3><p class="gacik">${GRUP_ACIK[g]}</p><div class="kartlar">${
+  B.map((b, i) => ({ b, i })).filter(x => x.b.g === g).map(({ b, i }) =>
+    `<button type="button" class="kart" data-i="${i}"><span class="ik">${b.drop ? `<span style="font-size:11px">${b.drop}▾</span>` : I[b.id]}</span><b>${b.ad}</b><span>${b.a}</span></button>`).join('')
+}</div></div>`).join('');
+
+function goster(i, kaydir) {
+  aktif = (i + B.length) % B.length;
+  const b = B[aktif];
+  $('dGrup').textContent = b.g + ' grubu';
+  $('dIk').innerHTML = b.drop ? `<span style="font-size:15px">${b.drop}▾</span>` : I[b.id];
+  $('dAd').textContent = b.ad;
+  $('dAcik').textContent = b.a;
+  $('dIpucu').textContent = b.ip;
+  $('dOnce').innerHTML = b.o;
+  const s = $('dSonra');
+  s.innerHTML = b.s;
+  s.style.animation = 'none'; void s.offsetWidth; s.style.animation = '';
+  $('sayac').textContent = (aktif + 1) + ' / ' + B.length;
+  document.querySelectorAll('#serit .b').forEach(x => x.classList.toggle('on', +x.dataset.i === aktif));
+  const on = document.querySelector('#serit .b.on');
+  if (on) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  if (kaydir) $('serit').closest('section').scrollIntoView({ behavior: 'smooth' });
+}
+
+$('serit').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) goster(+b.dataset.i); });
+$('liste').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) goster(+b.dataset.i, true); });
+$('geri').addEventListener('click', () => goster(aktif - 1));
+$('ileri').addEventListener('click', () => goster(aktif + 1));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight') goster(aktif + 1);
+  if (e.key === 'ArrowLeft') goster(aktif - 1);
+});
+goster(B.findIndex(b => b.id === 'kalin'));
+}
+</script>
+</body>
+</html>
