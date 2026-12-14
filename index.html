@@ -155,7 +155,7 @@ const LINK_KODU = new URLSearchParams(location.search).get('s');
 const SINAV_ADI = Object.keys(SINAVLAR).find(k => SINAVLAR[k].kod === LINK_KODU) || AKTIF_SINAV;
 const ALT_BASLIK = SINAVLAR[SINAV_ADI].altBaslik;
 const SORULARI_KARISTIR = true;   // her öğrencide soru sırası farklı
-const SIKLARI_KARISTIR = true;    // her öğrencide şık sırası farklı
+const SIKLARI_KARISTIR = SINAVLAR[SINAV_ADI].sikKaristir !== false; // şık sırası karışık (sınavda sikKaristir:false ise sabit)
 const PUANI_OGRENCIYE_GOSTER = true; // bitince doğru/yanlış sayısını öğrenci görsün mü?
 const YANLISLARI_GOSTER = true;      // bitince yanlış ve boş soruları doğru cevaplarıyla listele
 

@@ -1,7 +1,7 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
 // Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
-const AKTIF_SINAV = 'Word Giriş - 1';
+const AKTIF_SINAV = 'Birimler ve Yazılım-Donanım - 1';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
@@ -77,6 +77,38 @@ const SINAVLAR = {
       {s:'Başlığı sayfanın tam ortasına almak için hangi hizalama seçilir?', c:['Ortala','Sola hizala','Sağa hizala','İki yana yasla'], d:0},
       {s:'Yazdığın bir kelimenin altında kırmızı dalgalı çizgi çıktı. Bu ne anlama gelir?', c:['Kelimede yazım hatası olabilir','Kelime kalın yapılmış','Kelimeye bağlantı eklenmiş','Kelime silinecek'], d:0},
       {s:'Yazının boyutunu değiştirmeden sayfayı ekranda büyük veya küçük görmek için ne kullanılır?', c:['Yakınlaştırma (Yakınlaştır / Uzaklaştır)','Yazı tipi boyutu','Cetvel','Kenar boşlukları'], d:0}
+    ]
+  },
+  'Birimler ve Yazılım-Donanım - 1': {
+    kod: 'birimler',
+    sikKaristir: false,
+    altBaslik: '25 soru · Giriş-çıkış birimleri, yazılım ve donanım',
+    sorular: [
+      {s:'Klavye hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Fare hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Monitör hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Yazıcı hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Hoparlör hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Mikrofon hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Tarayıcı (scanner) hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Web kamerası hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Dokunmatik ekran hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:2},
+      {s:'Kulaklık hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Projeksiyon cihazı hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Mikrofonlu kulaklık hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:2},
+      {s:'Oyun kolu (joystick) hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Windows yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'RAM yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
+      {s:'Microsoft Word yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'İşlemci yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
+      {s:'Google Chrome yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'Anakart yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
+      {s:'Antivirüs programı yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'Harddisk yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
+      {s:'Android yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'Klavye yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
+      {s:'Bilgisayarın elle dokunabildiğimiz fiziksel parçalarına ne denir?', c:['Donanım','Yazılım'], d:0},
+      {s:'Bilgisayara ne yapacağını söyleyen, elle dokunamadığımız programlara ne denir?', c:['Donanım','Yazılım'], d:1}
     ]
   }
 };
