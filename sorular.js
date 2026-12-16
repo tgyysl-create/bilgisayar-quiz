@@ -1,7 +1,7 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
 // Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
-const AKTIF_SINAV = 'Birimler ve Yazılım-Donanım - 1';
+const AKTIF_SINAV = 'Birimler, Harici-Dahili ve Yazılım-Donanım - 2';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
@@ -109,6 +109,38 @@ const SINAVLAR = {
       {s:'Klavye yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
       {s:'Bilgisayarın elle dokunabildiğimiz fiziksel parçalarına ne denir?', c:['Donanım','Yazılım'], d:0},
       {s:'Bilgisayara ne yapacağını söyleyen, elle dokunamadığımız programlara ne denir?', c:['Donanım','Yazılım'], d:1}
+    ]
+  },
+  'Birimler, Harici-Dahili ve Yazılım-Donanım - 2': {
+    kod: 'birimler2',
+    sikKaristir: false,
+    altBaslik: '25 soru · Giriş-çıkış, dahili-harici, yazılım-donanım',
+    sorular: [
+      {s:'Barkod okuyucu hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Grafik tablet (çizim tableti) hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Akıllı tahta hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:2},
+      {s:'Hoparlör hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Mikrofon hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Yazıcı hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Monitör hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'Fare hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:0},
+      {s:'Dokunmatik ekran hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:2},
+      {s:'Kulaklık hangi birimdir?', c:['Giriş birimi','Çıkış birimi','Hem giriş hem çıkış birimi'], d:1},
+      {s:'RAM dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:0},
+      {s:'Ekran kartı dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:0},
+      {s:'Güç kaynağı dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:0},
+      {s:'Anakart dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:0},
+      {s:'USB bellek dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:1},
+      {s:'Yazıcı dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:1},
+      {s:'Web kamerası dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:1},
+      {s:'Fare dahili mi, harici mi?', c:['Dahili (iç) birim','Harici (dış) birim'], d:1},
+      {s:'Microsoft Excel yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'Monitör yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
+      {s:'YouTube uygulaması yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'Windows yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:0},
+      {s:'USB bellek yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
+      {s:'Kasanın İÇİNE takılan birimlere ne denir?', c:['Dahili birim','Harici birim'], d:0},
+      {s:'Kasaya DIŞARIDAN kablo veya USB ile bağlanan birimlere ne denir?', c:['Dahili birim','Harici birim'], d:1}
     ]
   }
 };
