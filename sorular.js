@@ -1,7 +1,7 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
 // Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
-const AKTIF_SINAV = 'Birimler, Harici-Dahili ve Yazılım-Donanım - 2';
+const AKTIF_SINAV = 'Denetim Masası, Dosya-Klasör ve Donanım - 1';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
@@ -141,6 +141,37 @@ const SINAVLAR = {
       {s:'USB bellek yazılım mıdır, donanım mıdır?', c:['Yazılım','Donanım'], d:1},
       {s:'Kasanın İÇİNE takılan birimlere ne denir?', c:['Dahili birim','Harici birim'], d:0},
       {s:'Kasaya DIŞARIDAN kablo veya USB ile bağlanan birimlere ne denir?', c:['Dahili birim','Harici birim'], d:1}
+    ]
+  },
+  'Denetim Masası, Dosya-Klasör ve Donanım - 1': {
+    kod: 'denetim',
+    altBaslik: '25 soru · Dosya-klasör, Denetim Masası, donanım tekrarı',
+    sorular: [
+      {s:'"Ödev.docx" bir dosya mıdır, klasör müdür?', c:['Dosya', 'Klasör'], d:0},
+      {s:'İçinde fotoğraflar bulunan "Resimler" bir dosya mıdır, klasör müdür?', c:['Dosya', 'Klasör'], d:1},
+      {s:'"tatil.jpg" bir dosya mıdır, klasör müdür?', c:['Dosya', 'Klasör'], d:0},
+      {s:'"şarkı.mp3" bir dosya mıdır, klasör müdür?', c:['Dosya', 'Klasör'], d:0},
+      {s:'İçine dosyaları koyduğumuz, genelde sarı simgeyle görünen yapıya ne denir?', c:['Dosya', 'Klasör'], d:1},
+      {s:'Bir klasörün içinde başka bir klasör olabilir mi?', c:['Evet', 'Hayır'], d:0},
+      {s:'"Ödev.docx" adındaki noktadan sonra gelen "docx" kısmına ne denir?', c:['Uzantı', 'Klasör', 'Simge'], d:0},
+      {s:'Masaüstünde yeni bir klasör nasıl oluşturulur?', c:['Sağ tık > Yeni > Klasör', 'Çift tıklanır', 'Delete tuşuna basılır'], d:0},
+      {s:'Sildiğimiz dosyalar önce nereye gider?', c:['Geri Dönüşüm Kutusu', 'Denetim Masası', 'Masaüstü'], d:0},
+      {s:'Klasörleri ne için kullanırız?', c:['Dosyaları gruplayıp düzenli tutmak için', 'İnterneti açmak için', 'Ekranı temizlemek için'], d:0},
+      {s:'Ses, saat, fare gibi bilgisayar ayarlarını değiştirdiğimiz yerin adı nedir?', c:['Denetim Masası', 'Geri Dönüşüm Kutusu', 'Microsoft Word'], d:0},
+      {s:'Denetim Masası nasıl açılır?', c:['Başlat menüsünde "Denetim Masası" yazarak', "Word'ü açarak", "Geri Dönüşüm Kutusu'na tıklayarak"], d:0},
+      {s:"Bilgisayardan bir programı kaldırmak için Denetim Masası'nda hangisine girilir?", c:['Programlar ve Özellikler', 'Ses', 'Fare'], d:0},
+      {s:"Bilgisayarın tarih ve saatini değiştirmek için Denetim Masası'nda hangisine girilir?", c:['Tarih ve Saat', 'Aygıtlar ve Yazıcılar', 'Ses'], d:0},
+      {s:"Fare imlecinin hızını ayarlamak için Denetim Masası'nda hangisine girilir?", c:['Fare', 'Ses', 'Tarih ve Saat'], d:0},
+      {s:"Hoparlörün ses ayarları için Denetim Masası'nda hangisine girilir?", c:['Ses', 'Fare', 'Kullanıcı Hesapları'], d:0},
+      {s:"Bilgisayara bağlı yazıcıları görmek için Denetim Masası'nda hangisine girilir?", c:['Aygıtlar ve Yazıcılar', 'Ses', 'Tarih ve Saat'], d:0},
+      {s:'Bilgisayara yeni kullanıcı eklemek veya şifre değiştirmek için hangisine girilir?', c:['Kullanıcı Hesapları', 'Aygıtlar ve Yazıcılar', 'Ses'], d:0},
+      {s:'Klavye hangi birimdir?', c:['Giriş birimi', 'Çıkış birimi', 'Hem giriş hem çıkış birimi'], d:0},
+      {s:'Yazıcı hangi birimdir?', c:['Giriş birimi', 'Çıkış birimi', 'Hem giriş hem çıkış birimi'], d:1},
+      {s:'Dokunmatik ekran hangi birimdir?', c:['Giriş birimi', 'Çıkış birimi', 'Hem giriş hem çıkış birimi'], d:2},
+      {s:'RAM dahili mi, harici mi?', c:['Dahili (iç) birim', 'Harici (dış) birim'], d:0},
+      {s:'USB bellek dahili mi, harici mi?', c:['Dahili (iç) birim', 'Harici (dış) birim'], d:1},
+      {s:'Windows yazılım mıdır, donanım mıdır?', c:['Yazılım', 'Donanım'], d:0},
+      {s:'İşlemci yazılım mıdır, donanım mıdır?', c:['Yazılım', 'Donanım'], d:1}
     ]
   }
 };
