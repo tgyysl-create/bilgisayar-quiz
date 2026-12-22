@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Optik Okuyucu — Yazılı Sınav</title>
+<meta name="theme-color" content="#0f1424">
+<style>
+/* Kamera ekranı: koyu zemin, doğru = yeşil, yanlış = kırmızı, boş = turuncu. Telefon önce. */
+:root{--bg:#0f1424;--card:#181f36;--ink:#eef1fb;--mut:#9aa4c4;--line:#2a3352;--ac:#3d63ff;--ok:#22b36b;--bad:#ef4b3c;--bos:#f2a20c;--cift:#b45cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+.btn{appearance:none;border:0;border-radius:12px;min-height:46px;padding:10px 16px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+.btn.g{background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.ok{background:var(--ok)}.btn.kirmizi{background:var(--bad)}
+.btn:disabled{opacity:.45}
+input{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:#0b1020;font-size:16px}
+.hide{display:none!important}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.giris{max-width:420px;margin:0 auto;padding:12vh 18px 30px;display:flex;flex-direction:column;gap:14px}
+.giris h1{margin:0;font-size:30px;line-height:1.1}
+</style>
+<section class="giris" id="girisEkran">
+  <h1>Optik okuyucu</h1>
+  <p class="mut" style="margin:0">Yazılı sınav kâğıtlarını kamerayla okuyup puanlar. Öğretmen şifrenle gir.</p>
+  <form id="girisForm" class="row" style="flex-direction:column;align-items:stretch">
+    <input id="sifre" type="password" placeholder="Öğretmen şifresi" autocomplete="current-password" aria-label="Öğretmen şifresi">
+    <button class="btn" type="submit">Giriş</button>
+    <p class="mut" id="girisDurum" style="margin:0"></p>
+  </form>
+</section>
+
+<style>
+.ust{position:sticky;top:0;z-index:5;background:rgba(15,20,36,.94);backdrop-filter:blur(8px);display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ust button{flex:1;appearance:none;border:0;background:none;color:var(--mut);font-weight:700;min-height:42px;border-radius:10px}
+.ust button.on{background:var(--card);color:var(--ink)}
+.kam{position:relative;background:#000;width:100%;max-width:720px;margin:0 auto;aspect-ratio:3/4;overflow:hidden}
+.kam video,.kam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.durum{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;pointer-events:none}
+.durum span{background:rgba(0,0,0,.65);padding:6px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.durum span.y{background:var(--ok)}
+.altbar{max-width:720px;margin:0 auto;padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+.altbar .btn{flex:1}
+.panel{max-width:720px;margin:0 auto;padding:4px 12px 24px;display:flex;flex-direction:column;gap:12px}
+.kart{background:var(--card);border-radius:16px;padding:14px}
+.kart h2{margin:0 0 8px;font-size:19px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.buyuk{font-size:40px;font-weight:800;line-height:1}
+.ozet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin:10px 0}
+.ozet div{background:#0b1020;border-radius:12px;padding:8px 4px}.ozet b{display:block;font-size:22px}.ozet span{font-size:12px;color:var(--mut)}
+.cipler{display:flex;flex-wrap:wrap;gap:6px}
+.cip{min-width:44px;padding:4px 6px;border-radius:9px;text-align:center;font-size:13px;font-weight:700;background:#0b1020;border:2px solid var(--line)}
+.cip.dogru{border-color:var(--ok);color:#8ff0bd}.cip.yanlis{border-color:var(--bad);color:#ffb3ab}.cip.bos{border-color:var(--bos);color:#ffd48a}.cip.cift{border-color:var(--cift);color:#e2c2ff}
+.cip small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.isimfoto{width:100%;border-radius:10px;background:#fff;display:block}
+label.l{font-size:13px;color:var(--mut);display:block;margin:8px 0 4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ok);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.k{background:var(--bad)}
+</style>
+<div id="uygulama" class="hide">
+  <nav class="ust" role="tablist">
+    <button class="on" data-t="tara" type="button">Kâğıt oku</button>
+    <button data-t="liste" type="button">Sonuçlar <span id="sayi"></span></button>
+  </nav>
+
+  <section id="tara">
+    <div class="kam" id="kam">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="ciz"></canvas>
+      <div class="durum"><span id="durum">Kamera açılıyor…</span></div>
+    </div>
+    <div class="altbar">
+      <button class="btn g" id="tekrar" type="button">Tekrar oku</button>
+      <label class="btn g" style="display:flex;align-items:center;justify-content:center">Fotoğraf yükle<input id="foto" type="file" accept="image/*" capture="environment" class="hide"></label>
+    </div>
+    <div class="panel">
+      <p class="mut" id="ipucu" style="margin:0">Kâğıdı düz bir yere koy, dört köşedeki siyah kare görünecek şekilde telefonu tut. Okuma oturunca görüntü kendiliğinden durur.</p>
+
+      <div class="kart hide" id="onKart">
+        <h2>Ön yüz <span class="buyuk" id="onPuan"></span></h2>
+        <div class="ozet"><div><b id="oD" style="color:var(--ok)">0</b><span>Doğru</span></div><div><b id="oY" style="color:var(--bad)">0</b><span>Yanlış</span></div><div><b id="oB" style="color:var(--bos)">0</b><span>Boş</span></div><div><b id="oP">0</b><span>Puan / 64</span></div></div>
+        <div class="cipler" id="oCip"></div>
+        <label class="l">İsim alanı (kâğıttan)</label>
+        <img class="isimfoto" id="isimImg" alt="Kâğıttaki isim alanı">
+        <div class="row" style="margin-top:6px;flex-wrap:nowrap">
+          <div style="flex:1"><label class="l" for="kno">Kurs no</label><input id="kno" inputmode="numeric" autocomplete="off"></div>
+          <div style="flex:2"><label class="l" for="ad">Adı soyadı</label><input id="ad" list="adlar" autocomplete="off" placeholder="Bir kez yaz, sonra hatırlanır"></div>
+        </div>
+        <p class="mut" id="knoUyari" style="margin:6px 0 0"></p>
+        <button class="btn ok" id="onKaydet" type="button" style="width:100%;margin-top:10px">Ön yüzü kaydet</button>
+      </div>
+
+      <div class="kart hide" id="arkaKart">
+        <h2>Arka yüz <span class="buyuk" id="arkaPuan"></span></h2>
+        <div class="ozet" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b id="aB2">0</b><span>2. Bölüm / 12</span></div><div><b id="aB3">0</b><span>3. Bölüm / 12</span></div><div><b id="aB4">0</b><span>4. Bölüm / 12</span></div></div>
+        <div id="aCip" style="display:flex;flex-direction:column;gap:8px"></div>
+        <label class="l" for="aKno">Bu kâğıt hangi öğrencinin? (kurs no)</label>
+        <input id="aKno" inputmode="numeric" autocomplete="off">
+        <p class="mut" id="aKim" style="margin:6px 0 0"></p>
+        <button class="btn ok" id="arkaKaydet" type="button" style="width:100%;margin-top:10px">Arka yüzü kaydet</button>
+      </div>
+    </div>
+  </section>
+
+  <style>
+  .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .kpi div{background:var(--card);border-radius:14px;padding:12px;text-align:center}.kpi b{display:block;font-size:26px}.kpi span{font-size:12px;color:var(--mut)}
+  .sat{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border-radius:14px;padding:12px;cursor:pointer;border:0;text-align:left;width:100%}
+  .sat .no{font-weight:800;font-size:18px;color:var(--mut)}
+  .sat .p{font-size:26px;font-weight:800}
+  .sat .alt{grid-column:2/-1;font-size:13px;color:var(--mut)}
+  .eksik{color:var(--bos)}
+  </style>
+  <section id="liste" class="hide">
+    <div class="panel" style="padding-top:12px">
+      <div class="kpi"><div><b id="kSay">0</b><span>Okunan kâğıt</span></div><div><b id="kOrt">–</b><span>Ortalama puan</span></div><div><b id="kEn">–</b><span>En yüksek</span></div></div>
+      <div class="row"><button class="btn g" id="kopyala" type="button" style="flex:1">Listeyi kopyala (Excel)</button><button class="btn g" id="yenile" type="button">Yenile</button></div>
+      <div id="satirlar" style="display:flex;flex-direction:column;gap:8px"></div>
+      <p class="mut" id="bosListe"></p>
+    </div>
+  </section>
+
+  <style>
+  .modal{position:fixed;inset:0;background:rgba(5,8,16,.78);z-index:15;display:flex;align-items:flex-end;justify-content:center}
+  .modal .kart{width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
+  </style>
+  <div class="modal hide" id="detay" role="dialog" aria-modal="true">
+    <div class="kart">
+      <h2><span id="dBaslik"></span><button class="btn g" id="dKapat" type="button" style="min-height:38px">Kapat</button></h2>
+      <img class="isimfoto hide" id="dFoto" alt="Kâğıttaki isim alanı">
+      <label class="l" for="dAd">Adı soyadı</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="dAd"><button class="btn" id="dAdKaydet" type="button">Kaydet</button></div>
+      <div id="dIcerik" style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
+      <button class="btn kirmizi" id="dSil" type="button" style="width:100%;margin-top:16px">Bu kaydı sil</button>
+    </div>
+  </div>
+</div>
+<datalist id="adlar"></datalist>
+<div class="toast hide" id="toast" role="status"></div>
+
+<script src="optik-layout.js"></script>
+<script src="optik-motor.js"></script>
+<script>
+{
+const SUPABASE_URL = 'https://oajewkkrhwoosjbrfgkj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW';
+const SINAV = 'Bilgisayar İşletmenliği Yazılı - 1';
+const L = window.OPTIK_LAYOUT, M = window.OptikMotor;
+const $ = id => document.getElementById(id);
+let sifre = '', anahtar = null, ogr = {}, sonuclar = [];
+let akis = null, kilitli = false, son = null, sayac = 0, imza = '', kare = null;
+let sonOnKno = '';
+
+const rpc = async (ad, govde) => {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${ad}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(govde) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && j.message) || 'Bağlantı hatası');
+  return j;
+};
+const toast = (m, kotu) => { const t = $('toast'); t.textContent = m; t.className = 'toast' + (kotu ? ' k' : ''); clearTimeout(toast.z); toast.z = setTimeout(() => t.classList.add('hide'), 2600); };
+
+async function veriYukle() {
+  const v = await rpc('yazili_veri', { sifre, p_sinav: SINAV });
+  anahtar = v.anahtar; ogr = {}; (v.ogrenciler || []).forEach(o => ogr[o.kurs_no] = o.ad);
+  sonuclar = v.sonuclar || [];
+  const dl = $('adlar'); dl.textContent = '';
+  Object.values(ogr).forEach(a => { const o = document.createElement('option'); o.value = a; dl.append(o); });
+  listeCiz();
+}
+
+$('girisForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  sifre = $('sifre').value.trim();
+  $('girisDurum').textContent = 'Kontrol ediliyor…';
+  try {
+    await veriYukle();
+    if (!anahtar) throw new Error('Bu sınavın cevap anahtarı bulunamadı');
+    try { localStorage.setItem('optik:sifre', sifre); } catch (x) {}
+    $('girisEkran').classList.add('hide'); $('uygulama').classList.remove('hide');
+    kameraAc();
+  } catch (x) { $('girisDurum').textContent = x.message; }
+});
+try { const s = localStorage.getItem('optik:sifre'); if (s) { $('sifre').value = s; } } catch (x) {}
+
+// ---------------- Kamera ----------------
+const video = $('video'), cizim = $('ciz'), isle = document.createElement('canvas'), ictx = isle.getContext('2d', { willReadFrequently: true });
+async function kameraAc() {
+  try {
+    akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    video.srcObject = akis; await video.play();
+    $('durum').textContent = 'Kâğıt aranıyor…';
+    dongu();
+  } catch (x) {
+    $('durum').textContent = 'Kamera açılamadı — "Fotoğraf yükle" ile devam et';
+  }
+}
+function boyutla(w, h) {
+  const k = Math.min(1, 1920 / Math.max(w, h));
+  return [Math.round(w * k), Math.round(h * k)];
+}
+function karedenOku(kaynak, w0, h0) {
+  const [w, h] = boyutla(w0, h0);
+  isle.width = w; isle.height = h;
+  ictx.drawImage(kaynak, 0, 0, w, h);
+  const id = ictx.getImageData(0, 0, w, h);
+  const g = M.griYap(id.data, w, h);
+  const r = M.oku(g, w, h, L);
+  return { r, id, w, h };
+}
+function dongu() {
+  if (!akis) return;
+  if (!kilitli && video.videoWidth) {
+    const { r, id, w, h } = karedenOku(video, video.videoWidth, video.videoHeight);
+    $('kam').style.aspectRatio = w + '/' + h;
+    if (r) {
+      const p = M.puanla(r, anahtar);
+      overlay(r, p, w, h, null);
+      const yeni = r.yuz + JSON.stringify(r.yuz === 0 ? [r.mc, r.kursHane] : [r.b2, r.b3, r.b4]);
+      sayac = yeni === imza ? sayac + 1 : 1; imza = yeni;
+      $('durum').textContent = (r.yuz === 0 ? 'Ön yüz' : 'Arka yüz') + ' okunuyor… ' + '●'.repeat(Math.min(sayac, 3));
+      if (sayac >= 3) { kare = { id, w, h }; kilitle(r, p); }
+    } else { overlayTemizle(); sayac = 0; imza = ''; $('durum').textContent = 'Kâğıt aranıyor… 4 köşe görünsün'; }
+  }
+  setTimeout(dongu, 180);
+}
+
+function overlayTemizle() { const c = cizim.getContext('2d'); c.clearRect(0, 0, cizim.width, cizim.height); }
+function overlay(r, p, w, h, arka) {
+  cizim.width = w; cizim.height = h;
+  const c = cizim.getContext('2d');
+  c.clearRect(0, 0, w, h);
+  if (arka) c.putImageData(arka, 0, 0);
+  c.lineWidth = Math.max(2, w / 300);
+  c.strokeStyle = '#3d63ff'; c.beginPath(); r.kose.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.stroke();
+  const B = L[r.yuz].bub, renk = { dogru: '#22b36b', yanlis: '#ef4b3c', bos: '#f2a20c', cift: '#b45cff' };
+  const halka = (key, col, dolu) => {
+    const [x, y, d] = B[key]; const [cx, cy] = M.yansit(r.H, x, y), [ex] = M.yansit(r.H, x + d / 2, y);
+    const rad = Math.max(4, Math.abs(ex - cx) * 1.15);
+    c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2);
+    if (dolu) { c.fillStyle = col + '88'; c.fill(); }
+    c.strokeStyle = col; c.stroke();
+  };
+  const harf = 'ABCD';
+  if (r.yuz === 0) {
+    r.mc.forEach((v, i) => {
+      const dc = anahtar.mc[i], d = p.durum[i];
+      if (v >= 0) halka(`mc-${i}-${harf[v]}`, renk[d], true);
+      if (d !== 'dogru') halka(`mc-${i}-${dc}`, renk.dogru, false);
+    });
+    r.kursHane.forEach((v, i) => { if (v >= 0) halka(`kno-${i}-${v}`, '#3d63ff', true); });
+  } else {
+    for (const b of ['b2', 'b3', 'b4']) r[b].forEach((v, i) => {
+      const d = p.durum[b][i];
+      if (v >= 0) halka(`${b}-${i}-${v}`, renk[d], true);
+      if (d !== 'dogru') halka(`${b}-${i}-${anahtar[b][i]}`, renk.dogru, false);
+    });
+  }
+}
+
+function isimFoto(r) {
+  if (!kare || !L[0].isim) return '';
+  const k = M.bolgeKes(kare.id.data, kare.w, kare.h, r.H, L[0].isim, 640);
+  const cv = document.createElement('canvas'); cv.width = k.width; cv.height = k.height;
+  cv.getContext('2d').putImageData(new ImageData(k.data, k.width, k.height), 0, 0);
+  return cv.toDataURL('image/jpeg', 0.6);
+}
+
+let aktifOkuma = null;
+function kilitle(r, p) {
+  kilitli = true;
+  overlay(r, p, kare.w, kare.h, kare.id);
+  video.classList.add('hide');
+  $('durum').textContent = (r.yuz === 0 ? 'Ön yüz' : 'Arka yüz') + ' okundu ✓'; $('durum').className = 'y';
+  $('ipucu').classList.add('hide');
+  aktifOkuma = { r, p, foto: r.yuz === 0 ? isimFoto(r) : '' };
+  if (navigator.vibrate) navigator.vibrate(60);
+  if (r.yuz === 0) onGoster(r, p); else arkaGoster(r, p);
+}
+function serbest() {
+  kilitli = false; sayac = 0; imza = ''; aktifOkuma = null;
+  video.classList.remove('hide'); overlayTemizle();
+  $('durum').className = ''; $('durum').textContent = 'Kâğıt aranıyor…';
+  $('onKart').classList.add('hide'); $('arkaKart').classList.add('hide'); $('ipucu').classList.remove('hide');
+  if (!akis) $('durum').textContent = 'Fotoğraf yükle ile devam et';
+}
+$('tekrar').addEventListener('click', serbest);
+
+const cipYap = (kap, etiket, durum, alt) => { const d = document.createElement('div'); d.className = 'cip ' + durum; d.textContent = etiket; if (alt) { const s = document.createElement('small'); s.textContent = alt; d.append(s); } kap.append(d); };
+function onGoster(r, p) {
+  $('onKart').classList.remove('hide'); $('arkaKart').classList.add('hide');
+  $('oD').textContent = p.dogru; $('oY').textContent = p.yanlis; $('oB').textContent = p.bos; $('oP').textContent = p.puan; $('onPuan').textContent = '';
+  const k = $('oCip'); k.textContent = '';
+  p.durum.forEach((d, i) => cipYap(k, (i + 1) + '. ' + (p.cevap[i] || '–'), d, d === 'dogru' ? '' : 'Doğru: ' + anahtar.mc[i]));
+  $('isimImg').src = aktifOkuma.foto || '';
+  $('kno').value = r.kursNo;
+  $('knoUyari').textContent = r.kursNo ? '' : 'Kurs no optikten okunamadı, elle yaz.';
+  adBul();
+  $('onKart').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function adBul() {
+  const k = $('kno').value.trim(); $('ad').value = ogr[k] || '';
+  const var_ = sonuclar.find(s => s.kurs_no === k && s.on_cevap);
+  $('knoUyari').textContent = !k ? 'Kurs no optikten okunamadı, elle yaz.' : var_ ? 'Bu kurs no için ön yüz daha önce kaydedilmiş; kaydedersen güncellenir.' : '';
+}
+$('kno').addEventListener('input', adBul);
+
+function arkaGoster(r, p) {
+  $('arkaKart').classList.remove('hide'); $('onKart').classList.add('hide');
+  $('aB2').textContent = p.b2; $('aB3').textContent = p.b3; $('aB4').textContent = p.b4; $('arkaPuan').textContent = '';
+  const kap = $('aCip'); kap.textContent = '';
+  [['b2', '2. Bölüm'], ['b3', '3. Bölüm'], ['b4', '4. Bölüm']].forEach(([b, ad]) => {
+    const t = document.createElement('div'); t.className = 'mut'; t.textContent = ad + ' · ' + anahtar.basliklar[b].join(' / ');
+    const c = document.createElement('div'); c.className = 'cipler';
+    p.durum[b].forEach((d, i) => cipYap(c, (i + 1) + '. ' + (r[b][i] >= 0 ? anahtar.basliklar[b][r[b][i]][0] : '–'), d, d === 'dogru' ? '' : 'Doğru: ' + anahtar.basliklar[b][anahtar[b][i]][0]));
+    kap.append(t, c);
+  });
+  $('aKno').value = sonOnKno; arkaKim();
+  $('arkaKart').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function arkaKim() { const k = $('aKno').value.trim(); $('aKim').textContent = k ? (ogr[k] ? ogr[k] : 'Bu kurs no için isim kayıtlı değil') : 'Kurs no yaz (ön yüzdeki numara).'; }
+$('aKno').addEventListener('input', arkaKim);
+
+$('onKaydet').addEventListener('click', async () => {
+  const { p } = aktifOkuma, kno = $('kno').value.trim().replace(/^0+(?=\d)/, '');
+  if (!/^\d{1,6}$/.test(kno)) { toast('Geçerli bir kurs no yaz', true); return; }
+  $('onKaydet').disabled = true;
+  try {
+    await rpc('yazili_kaydet', { sifre, d: { sinav: SINAV, kurs_no: kno, ad: $('ad').value.trim(), on_cevap: p.cevap, mc_dogru: p.dogru, mc_yanlis: p.yanlis, mc_bos: p.bos, isim_foto: aktifOkuma.foto || null } });
+    sonOnKno = kno; await veriYukle();
+    toast('Ön yüz kaydedildi · şimdi arka yüzü göster'); serbest();
+  } catch (x) { toast(x.message, true); }
+  $('onKaydet').disabled = false;
+});
+$('arkaKaydet').addEventListener('click', async () => {
+  const { p } = aktifOkuma, kno = $('aKno').value.trim().replace(/^0+(?=\d)/, '');
+  if (!/^\d{1,6}$/.test(kno)) { toast('Kurs no yaz', true); return; }
+  $('arkaKaydet').disabled = true;
+  try {
+    const s = await rpc('yazili_kaydet', { sifre, d: { sinav: SINAV, kurs_no: kno, arka_cevap: p.cevap, b2: p.b2, b3: p.b3, b4: p.b4 } });
+    await veriYukle();
+    toast(`Kaydedildi · ${ogr[kno] || 'Kurs no ' + kno}: ${s.puan} puan`); sonOnKno = ''; serbest();
+  } catch (x) { toast(x.message, true); }
+  $('arkaKaydet').disabled = false;
+});
+
+$('foto').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  await img.decode().catch(() => {});
+  const { r, id, w, h } = karedenOku(img, img.naturalWidth, img.naturalHeight);
+  e.target.value = '';
+  $('kam').style.aspectRatio = w + '/' + h;
+  if (!r) { toast('Kâğıt bulunamadı: 4 köşedeki siyah kare görünmeli', true); return; }
+  kare = { id, w, h }; kilitle(r, M.puanla(r, anahtar));
+});
+
+// ---------------- Sonuçlar ----------------
+document.querySelectorAll('.ust button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.ust button').forEach(x => x.classList.toggle('on', x === b));
+  $('tara').classList.toggle('hide', b.dataset.t !== 'tara'); $('liste').classList.toggle('hide', b.dataset.t !== 'liste');
+  if (b.dataset.t === 'liste') veriYukle().catch(x => toast(x.message, true));
+}));
+$('yenile').addEventListener('click', () => veriYukle().catch(x => toast(x.message, true)));
+
+function listeCiz() {
+  $('sayi').textContent = sonuclar.length ? '(' + sonuclar.length + ')' : '';
+  const tam = sonuclar.filter(s => s.on_cevap && s.arka_cevap);
+  $('kSay').textContent = sonuclar.length;
+  $('kOrt').textContent = tam.length ? Math.round(tam.reduce((a, s) => a + s.puan, 0) / tam.length) : '–';
+  $('kEn').textContent = tam.length ? Math.max(...tam.map(s => s.puan)) : '–';
+  const k = $('satirlar'); k.textContent = '';
+  sonuclar.slice().sort((a, b) => (+a.kurs_no) - (+b.kurs_no)).forEach(s => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sat';
+    const no = document.createElement('span'); no.className = 'no'; no.textContent = s.kurs_no;
+    const ad = document.createElement('b'); ad.textContent = ogr[s.kurs_no] || 'İsim yok';
+    const p = document.createElement('span'); p.className = 'p'; p.textContent = s.puan ?? 0;
+    const alt = document.createElement('span'); alt.className = 'alt';
+    const parca = [];
+    parca.push(s.on_cevap ? `1. Bölüm ${s.mc_dogru}D ${s.mc_yanlis}Y ${s.mc_bos}B` : '');
+    parca.push(s.arka_cevap ? `2–4. Bölüm ${s.b2}+${s.b3}+${s.b4}` : '');
+    alt.textContent = parca.filter(Boolean).join(' · ');
+    if (!s.on_cevap || !s.arka_cevap) { const e = document.createElement('span'); e.className = 'eksik'; e.textContent = ' · ' + (!s.on_cevap ? 'Ön yüz okunmadı' : 'Arka yüz okunmadı'); alt.append(e); }
+    b.append(no, ad, p, alt);
+    b.addEventListener('click', () => detayAc(s));
+    k.append(b);
+  });
+  $('bosListe').textContent = sonuclar.length ? 'Puan, ön ve arka yüz birlikte kaydedilince tamamlanır. Ortalamaya sadece iki yüzü de okunanlar girer.' : 'Henüz okunan kâğıt yok.';
+}
+
+let dSec = null;
+async function detayAc(s) {
+  dSec = s;
+  $('dBaslik').textContent = `Kurs no ${s.kurs_no} · ${s.puan ?? 0} puan`;
+  $('dAd').value = ogr[s.kurs_no] || '';
+  const ic = $('dIcerik'); ic.textContent = '';
+  if (s.on_cevap) {
+    const t = document.createElement('div'); t.className = 'mut'; t.textContent = `1. Bölüm: ${s.mc_dogru} doğru, ${s.mc_yanlis} yanlış, ${s.mc_bos} boş`;
+    const c = document.createElement('div'); c.className = 'cipler';
+    s.on_cevap.forEach((v, i) => { const d = !v ? 'bos' : v === anahtar.mc[i] ? 'dogru' : v === '*' ? 'cift' : 'yanlis'; cipYap(c, (i + 1) + '. ' + (v || '–'), d, d === 'dogru' ? '' : 'Doğru: ' + anahtar.mc[i]); });
+    ic.append(t, c);
+  }
+  if (s.arka_cevap) for (const b of ['b2', 'b3', 'b4']) {
+    const t = document.createElement('div'); t.className = 'mut'; t.textContent = `${b[1]}. Bölüm (${anahtar.basliklar[b].join(' / ')}): ${s[b]} / 12`;
+    const c = document.createElement('div'); c.className = 'cipler';
+    (s.arka_cevap[b] || []).forEach((v, i) => { const d = v === -1 ? 'bos' : v === anahtar[b][i] ? 'dogru' : v === -2 ? 'cift' : 'yanlis'; cipYap(c, anahtar.maddeler[b][i], d, d === 'dogru' ? '' : 'Doğru: ' + anahtar.basliklar[b][anahtar[b][i]]); });
+    ic.append(t, c);
+  }
+  $('dFoto').classList.add('hide');
+  $('detay').classList.remove('hide');
+  if (s.foto_var) { try { const f = await rpc('yazili_foto', { sifre, p_id: s.id }); if (f && /^data:image\/jpeg;base64,/.test(f)) { $('dFoto').src = f; $('dFoto').classList.remove('hide'); } } catch (x) {} }
+}
+$('dKapat').addEventListener('click', () => $('detay').classList.add('hide'));
+$('dAdKaydet').addEventListener('click', async () => {
+  try { await rpc('yazili_ogrenci_kaydet', { sifre, p_kurs_no: dSec.kurs_no, p_ad: $('dAd').value.trim() }); await veriYukle(); toast('İsim kaydedildi'); $('detay').classList.add('hide'); }
+  catch (x) { toast(x.message, true); }
+});
+$('dSil').addEventListener('click', async () => {
+  if ($('dSil').dataset.emin !== '1') { $('dSil').dataset.emin = '1'; $('dSil').textContent = 'Emin misin? Tekrar dokun'; setTimeout(() => { $('dSil').dataset.emin = ''; $('dSil').textContent = 'Bu kaydı sil'; }, 3000); return; }
+  try { await rpc('yazili_sil', { sifre, p_id: dSec.id }); await veriYukle(); toast('Kayıt silindi'); $('detay').classList.add('hide'); }
+  catch (x) { toast(x.message, true); }
+  $('dSil').dataset.emin = ''; $('dSil').textContent = 'Bu kaydı sil';
+});
+$('kopyala').addEventListener('click', async () => {
+  const sat = [['Kurs No', 'Adı Soyadı', '1. Bölüm Doğru', '1. Bölüm Yanlış', '1. Bölüm Boş', '2. Bölüm', '3. Bölüm', '4. Bölüm', 'Puan']];
+  sonuclar.slice().sort((a, b) => (+a.kurs_no) - (+b.kurs_no)).forEach(s => sat.push([s.kurs_no, ogr[s.kurs_no] || '', s.mc_dogru ?? '', s.mc_yanlis ?? '', s.mc_bos ?? '', s.b2 ?? '', s.b3 ?? '', s.b4 ?? '', s.puan ?? '']));
+  try { await navigator.clipboard.writeText(sat.map(r => r.join('\t')).join('\n')); toast('Liste kopyalandı'); } catch (x) { toast('Kopyalanamadı', true); }
+});
+}
+</script>
+</body>
+</html>
