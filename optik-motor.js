@@ -186,7 +186,7 @@
     const grup = (onek, adet, sec) => Array.from({ length: adet }, (_, i) => karar(sec.map(c => ham[`${onek}-${i}-${c}`]), esik));
     if (s.yuz === 0) {
       sonuc.mc = grup('mc', 16, ['A', 'B', 'C', 'D']);
-      const hane = grup('kno', 3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const hane = B['kno-0-0'] ? grup('kno', 3, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) : [];
       sonuc.kursHane = hane;
       let k = '', bas = true, gecersiz = false;
       for (const v of hane) {
