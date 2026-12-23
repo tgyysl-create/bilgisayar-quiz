@@ -43,7 +43,7 @@ form{max-width:440px}
 .liste span{flex:1;min-width:0}.liste b{display:block;font-weight:500}.liste small{color:var(--mut);font-size:14px}
 .liste i{font-style:normal;font-size:15px;white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
 .liste .bit{background:var(--ya)}.liste .bit i{color:var(--y);font-weight:700}
-.kod{font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.kl{display:inline-flex;align-items:center;text-decoration:none}.kod{font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .kalip{font:500 15px/1.5 ui-monospace,Consolas,monospace;margin:0 0 12px;overflow-wrap:anywhere}
 .adim{background:var(--ya);padding:10px 12px;margin-bottom:8px;scroll-margin-top:6px}
 .adim p{margin:0;font-weight:500}
@@ -101,6 +101,7 @@ form{max-width:440px}
 
 <section id="liste" class="hide">
   <h1 id="mrb"></h1><p class="mut" id="ilr"></p>
+  <p><a class="btn kl" href="excel-konu.html">Önce konu anlatımı</a></p>
   <table class="liste"><tbody id="lb"></tbody></table>
   <p id="kodY"></p>
   <button class="lnk" id="cik">Başka öğrenci girsin</button>
@@ -109,6 +110,7 @@ form{max-width:440px}
 <section id="calis" class="hide">
   <h2 id="ca"></h2><p class="mut" id="ck" style="margin-bottom:6px"></p>
   <p id="cn" style="margin-bottom:6px"></p><p class="kalip" id="cp"></p>
+  <a class="lnk" id="kln" style="display:inline-block;padding-top:0">Bu konunun anlatımı</a>
   <div id="adk"><div class="noktalar" id="nk"></div>
   <div class="adim" id="ak"><p id="as"></p><p id="ipucu" class="hide"></p><div class="altb"><button class="lnk" id="ipb">İpucu</button><button class="lnk hide" id="cvb">Cevabı göster</button></div></div></div>
   <div class="cubuk"><div class="fxs"><b id="adr">A1</b><input id="fx" aria-label="Formül çubuğu" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><button id="vaz" class="hide" aria-label="Vazgeç">✕</button><button id="onay" class="hide" aria-label="Hücreye yaz">✓</button></div>
@@ -120,6 +122,7 @@ form{max-width:440px}
 </main>
 <script src="excel-motor.js"></script>
 <script src="excel-gorevler.js"></script>
+<script src="excel-konular.js"></script>
 <script>
 const SUPABASE_URL='https://oajewkkrhwoosjbrfgkj.supabase.co',SUPABASE_KEY='sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW';
 const $=i=>document.getElementById(i),KEY='excel:ogrenci',TOPLAM=GOREVLER.reduce((n,g)=>n+g.adim.length,0);
@@ -159,13 +162,14 @@ async function giris(zorla){
       st={id:r.id,ad:r.ad,sinif:r.sinif,kod:r.kod,hucreler:r.hucreler||{},adimlar:r.adimlar||{},son:Date.parse(r.son)};
     }else{
       const s=document.querySelector('[name=sn]:checked');if(!s)return h('Sınıfını seç: Sabah ya da Öğle.');
-      const y={id:yeniId(),ad,sinif:s.value,kod:'',hucreler:{},adimlar:{},son:Date.now(),kirli:true};
+      const kb={};try{(JSON.parse(localStorage.getItem('excel:konu'))||[]).forEach(q=>{kb['konu.'+q]={ok:1}});localStorage.removeItem('excel:konu')}catch(e){}
+      const y={id:yeniId(),ad,sinif:s.value,kod:'',hucreler:{},adimlar:kb,son:Date.now(),kirli:true};
       try{const r=await rpc('excel_basla',{p_id:y.id,p_ad:ad,p_sinif:y.sinif,p_zorla:!!zorla});
         if(r&&r.var){$('zorla').classList.remove('hide');return h('Bu adla başlanmış bir çalışma var. Seninse “kodum var” ile devam et, değilse yeni başla.')}
-        if(r&&r.kod){y.kod=r.kod;y.kirli=false}}catch(e){}
+        if(r&&r.kod){y.kod=r.kod;y.kirli=Object.keys(kb).length>0}}catch(e){}
       st=y;
     }
-    yerel();listeAc();
+    yerel();listeAc();hedefAc();
   }finally{$('gb').disabled=false}
 }
 $('gf').onsubmit=e=>{e.preventDefault();giris()};$('zorla').onclick=()=>giris(true);
@@ -192,7 +196,7 @@ function listeAc(){
 const hc=()=>st.hucreler[g.id]||(st.hucreler[g.id]={});
 const butun=()=>Object.assign(XL.ilk(g),hc());
 function ac(i){g=GOREVLER[i];yaz=false;hatali='';ekran('calis');
-  $('ca').textContent=g.ad;$('ck').textContent=g.konu;$('cn').textContent=g.anlat;$('cp').textContent=g.kalip;
+  $('ca').textContent=g.ad;$('ck').textContent=g.konu;$('cn').textContent=g.anlat;$('cp').textContent=g.kalip;const kn=KONULAR.find(q=>q.uyg.includes(g.id));$('kln').classList.toggle('hide',!kn);if(kn)$('kln').href='excel-konu.html#'+kn.id+'.1';
   $('adk').classList.toggle('hide',!g.adim.length);$('ileri').classList.toggle('hide',i===GOREVLER.length-1);
   const k=g.adim.findIndex((a,j)=>!(st.adimlar[g.id+'.'+j]||{}).ok);mesaj('');sec='A1';kur();adimAc(k<0?0:k)}
 $('ileri').onclick=()=>{bitir();if(!yaz)ac(GOREVLER.indexOf(g)+1)};
@@ -288,9 +292,10 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();yaz=true;fx.value='';bitir();const i=g.adim.findIndex(a=>XL.hedefler(a).includes(sec));if(i>=0&&st.adimlar[g.id+'.'+i]){st.adimlar[g.id+'.'+i].ok=0;noktalar();ciz()}}
   else if(e.key.length===1){fx.value='';basla('');fx.focus()}});
 
+function hedefAc(){const i=GOREVLER.findIndex(x=>'#'+x.id===location.hash);if(location.hash)history.replaceState(null,'',location.pathname);if(i>=0)ac(i)}
 (async()=>{try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!st||!st.id){st=null;return}
-  listeAc();if(st.kirli){gonder();return}
+  listeAc();hedefAc();if(st.kirli){gonder();return}
   try{const r=await rpc('excel_oku',{p_id:st.id});if(r&&!st.kirli&&!g&&st.id===r.id){Object.assign(st,{hucreler:r.hucreler,adimlar:r.adimlar,kod:r.kod});yerel();listeAc()}}catch(e){}
 })();
 </script>

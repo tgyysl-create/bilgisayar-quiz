@@ -27,7 +27,7 @@ summary:focus-visible,button:focus-visible{outline:3px solid #f0a400}
   <div id="zk"><h2>En çok zorlanılan adımlar</h2><div id="z"></div></div>
 </div>
 </main>
-<script src="excel-motor.js"></script><script src="excel-gorevler.js"></script>
+<script src="excel-motor.js"></script><script src="excel-gorevler.js"></script><script src="excel-konular.js"></script>
 <script>
 const U='https://oajewkkrhwoosjbrfgkj.supabase.co/rest/v1/rpc/',K='sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW',$=i=>document.getElementById(i);
 const TOP=GOREVLER.reduce((n,g)=>n+g.adim.length,0),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
@@ -44,7 +44,7 @@ function ciz(){
   const z=[];GOREVLER.forEach(g=>g.adim.forEach((a,i)=>{let n=0,k=0,c=0;l.forEach(x=>{const r=(x.adimlar||{})[g.id+'.'+i];if(r){if(r.n)k++;n+=+r.n||0;if(r.c)c++}});if(n)z.push({g,a,n,k,c})}));
   z.sort((a,b)=>b.n-a.n);$('zk').classList.toggle('hide',!z.length);$('z').textContent='';
   z.slice(0,6).forEach(q=>{const r=el('div','a');r.append(el('div','',q.g.ad+': '+q.a.s),el('small','',q.k+' öğrenci, toplam '+q.n+' yanlış deneme'+(q.c?', '+q.c+' kişi cevaba baktı':'')));$('z').append(r)})}
-function ayrinti(x){const b=el('div','ic');b.append(el('p','mut','Devam kodu: '+x.kod));
+function ayrinti(x){const b=el('div','ic');b.append(el('p','mut','Devam kodu: '+x.kod+' · Konu anlatımı: '+Object.keys(x.adimlar||{}).filter(q=>q.startsWith('konu.')).length+' / '+KONULAR.length+' bitti'));
   GOREVLER.forEach(g=>{const h=(x.hucreler||{})[g.id]||{},u=g.adim.map((a,i)=>[a,(x.adimlar||{})[g.id+'.'+i]]).filter(q=>q[1]);if(!u.length)return;b.append(el('h3','',g.ad));
     u.forEach(([a,r])=>{const ilk=XL.hedefler(a)[0],q=el('div','a');q.append(el('span',r.ok?'ok':'no',(r.ok?'✓ Doğru':'Devam ediyor')+(r.n?' · '+r.n+' yanlış deneme':'')+(r.c?' · cevaba baktı':'')),el('code','',ilk+': '+(h[ilk]===undefined?'(boş)':h[ilk])));b.append(q)})});
   const c=el('button','sil','Bu öğrencinin kaydını sil');c.onclick=async()=>{if(!confirm(x.ad+' kaydı kalıcı olarak silinsin mi?'))return;try{await rpc('excel_sil',{sifre:s,p_kod:x.kod});getir()}catch(e){alert('Silinemedi, tekrar dene.')}};b.append(c);return b}

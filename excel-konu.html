@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Konu Anlatımı</title><meta name="description" content="Excel formüllerini deneyerek öğren."><meta name="theme-color" content="#176b41">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#176b41;--yk:#0f4f2f;--ya:#e3f2e8;--ink:#1b2620;--mut:#56645c;--cz:#cdd6d0;--bas:#eef2ef;--kir:#a5281b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif}
+.hide{display:none!important}button,input{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f0a400;outline-offset:1px}
+.ic{max-width:760px;margin:0 auto;padding-inline:14px}
+header{background:var(--y);color:#fff}header .ic{display:flex;align-items:center;gap:8px;min-height:54px}header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+header a,header button{color:#fff;background:none;border:0;text-decoration:none;min-height:44px;display:flex;align-items:center;padding-right:8px}#say{font-variant-numeric:tabular-nums}
+.yol{height:5px;background:var(--bas)}.yol i{display:block;height:100%;background:#f0a400}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.12;margin:24px 0 8px;text-wrap:balance}h2{font-size:clamp(23px,6vw,32px);line-height:1.15;margin:20px 0 6px;text-wrap:balance}p{margin:0 0 14px}.mut{color:var(--mut)}
+.liste{width:100%;border-collapse:collapse;margin:14px 0 30px}.liste td,.liste th{border:1px solid var(--cz);padding:0}.liste th{background:var(--bas);font-weight:400;color:var(--mut);width:36px}
+.liste button{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:8px 12px;border:0;background:none;text-align:left}.liste button:hover{background:var(--ya)}.liste span{flex:1;min-width:0}.liste b{display:block;font-weight:500}.liste small{color:var(--mut);font-size:15px}.liste i{font-style:normal;color:var(--y);font-weight:500;white-space:nowrap}
+.for{font:500 clamp(16px,4.4vw,21px)/1.6 ui-monospace,Consolas,monospace;background:var(--bas);padding:10px 12px;margin:0 0 12px;overflow-wrap:anywhere;min-height:54px}
+.for .r0{color:#1458c8}.for .r1{color:#b3261e}.for .r2{color:#7a33b8}.for mark{background:#ffe08a;color:inherit;padding:1px 5px;border-radius:3px}
+.tasi{overflow-x:auto;width:fit-content;max-width:100%;border:1px solid #8b9a91;margin-bottom:14px}
+table.x{border-collapse:separate;border-spacing:0;table-layout:fixed;font:clamp(15px,4.2vw,18px)/1.2 Carlito,Calibri,"Segoe UI",sans-serif}
+.x th{background:var(--bas);font-weight:400;color:var(--mut);height:28px}.x th,.x td{border-right:1px solid var(--cz);border-bottom:1px solid var(--cz)}.x td{height:42px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x .n{text-align:right}.x .bas{background:var(--y);color:#fff;font-weight:700}.x .son{background:#fff6cf;font-weight:700}.x .hat{color:var(--kir)}.x .yes{background:#d5f0dd}
+.x .r0{box-shadow:inset 0 0 0 2px #1458c8}.x .r1{box-shadow:inset 0 0 0 2px #b3261e}.x .r2{box-shadow:inset 0 0 0 2px #7a33b8}.x.bul td{cursor:pointer}
+.ay{display:flex;align-items:center;gap:8px;margin-bottom:10px;max-width:440px}.ay label{width:44px;font-weight:500}.ay input{flex:1;min-width:0;accent-color:var(--y);height:44px}.ay button{width:46px;height:46px;border:1px solid var(--cz);background:var(--bas);border-radius:4px;font-size:22px;line-height:1}.ay output{width:46px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.iz{list-style:none;margin:0 0 14px;padding:10px 14px;background:var(--ya);font-variant-numeric:tabular-nums}.iz li{padding:3px 0}.iz li:last-child{font-weight:700}
+.sc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sc button{min-height:50px;min-width:54px;padding:8px 14px;border:1px solid #8b9a91;background:#fff;border-radius:4px;font:500 17px ui-monospace,Consolas,monospace}.sc button:disabled{opacity:.3}.sc .se{border-color:var(--yk);box-shadow:inset 0 0 0 1px var(--yk)}.sc .iyi{background:var(--y);color:#fff}.sc .kotu{background:#fbe6e4;border-color:var(--kir);color:var(--kir)}
+.ms{min-height:52px;margin:0 0 6px;font-weight:500}.ms.iyi{color:var(--y)}.ms.kotu{color:var(--kir)}
+.gy{display:flex;margin-bottom:8px}.gy input{flex:1;min-width:0;border:1px solid #8b9a91;border-right:0;height:52px;padding:0 12px;font:17px ui-monospace,Consolas,monospace;border-radius:4px 0 0 4px}.gy button{border:0;background:var(--y);color:#fff;padding:0 18px;border-radius:0 4px 4px 0;font-weight:500}
+.lnk{background:none;border:0;color:var(--y);text-decoration:underline;text-underline-offset:3px;padding:10px 14px 10px 0}
+nav{display:flex;gap:10px;margin:14px 0 40px;flex-wrap:wrap}.btn{border:0;border-radius:4px;background:var(--y);color:#fff;font-weight:500;min-height:50px;padding:10px 20px;text-decoration:none;display:inline-flex;align-items:center}.btn.ac{background:var(--bas);color:var(--ink)}
+</style></head>
+<body>
+<header><div class="ic"><a id="cik" href="excel.html">← Çalışmalar</a><button id="lst" class="hide">← Konular</button><b id="ust"></b><span id="say"></span></div><div class="yol"><i id="yol" style="width:0"></i></div></header>
+<main class="ic">
+<section id="ana"><h1>Excel konu anlatımı</h1><p class="mut">Her konu birkaç kısa adım. Dokun, değiştir, dene; sonunda formülü kendin yaz.</p><table class="liste"><tbody id="lb"></tbody></table></section>
+<section id="ders" class="hide"><h2 id="b" tabindex="-1" style="outline:0"></h2><p id="s"></p><div id="g"></div><nav id="nav"></nav></section>
+</main>
+<script src="excel-motor.js"></script><script src="excel-gorevler.js"></script><script src="excel-konular.js"></script>
+<script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let k=null,a=0;
+const oku=x=>{try{return JSON.parse(localStorage.getItem(x))||null}catch(e){return null}};
+const biten=()=>{const o=oku('excel:ogrenci');return o&&o.id?Object.keys(o.adimlar||{}).filter(x=>x.startsWith('konu.')).map(x=>x.slice(5)):oku('excel:konu')||[]};
+function bitti(id){if(biten().includes(id))return;try{const o=oku('excel:ogrenci');if(o&&o.id){o.adimlar['konu.'+id]={ok:1,t:Date.now()};o.son=Date.now();o.kirli=true;localStorage.setItem('excel:ogrenci',JSON.stringify(o))}else localStorage.setItem('excel:konu',JSON.stringify([...biten(),id]))}catch(e){}}
+function ana(){k=null;$('ana').classList.remove('hide');$('ders').classList.add('hide');$('cik').classList.remove('hide');$('lst').classList.add('hide');$('ust').textContent='';$('say').textContent='';$('yol').style.width=0;
+  const b=$('lb'),d=biten();b.textContent='';KONULAR.forEach((x,i)=>{const tr=el('tr'),t=el('td'),n=el('button'),s=el('span');s.append(el('b','',x.ad),el('small','',x.oz));n.append(s,el('i','',d.includes(x.id)?'✓ Bitti':'Başla'));n.onclick=()=>{location.hash=x.id+'.1'};t.append(n);tr.append(el('th','',i+1),t);b.append(tr)})}
+function yon(){const m=/^#(\w+)(?:\.(\d+))?$/.exec(location.hash),x=m&&KONULAR.find(q=>q.id===m[1]);if(!x)ana();else{k=x;a=Math.min(Math.max((+m[2]||1)-1,0),x.adim.length);ciz()}scrollTo(0,0)}
+const git=n=>{location.hash=k.id+'.'+(n+1)};
+addEventListener('hashchange',yon);$('lst').onclick=()=>{location.hash=''};
+function ciz(){
+  $('ana').classList.add('hide');$('ders').classList.remove('hide');$('cik').classList.add('hide');$('lst').classList.remove('hide');
+  const n=k.adim.length,x=k.adim[a],g=$('g'),nv=$('nav');$('ust').textContent=k.ad;$('say').textContent=a<n?(a+1)+' / '+n:'';$('yol').style.width=100*Math.min(a+1,n)/n+'%';g.textContent='';nv.textContent='';
+  if(a>0){const b=el('button','btn ac','Geri');b.onclick=()=>git(a-1);nv.append(b)}
+  if(!x){bitti(k.id);$('b').textContent='Konu bitti, şimdi uygula';$('s').textContent='Öğrendiğini tabloda dene ya da sonraki konuya geç.';
+    const d=el('div','sc');k.uyg.forEach(u=>{const q=el('a','btn',GOREVLER.find(z=>z.id===u).ad+' çalışması');q.href='excel.html#'+u;d.append(q)});g.append(d);
+    const s=KONULAR[KONULAR.indexOf(k)+1];if(s){const b=el('button','btn ac','Sonraki konu: '+s.ad);b.onclick=()=>{location.hash=s.id+'.1'};nv.append(b)}return}
+  $('b').textContent=x.b;$('s').textContent=x.s;TUR[x.t](x,g);
+  const i=el('button','btn',a===n-1?'Konuyu bitir':'İleri');i.onclick=()=>git(a+1);nv.append(i)}
+
+function formul(p,f,bos){ // başvuruları tablodaki renkle boya
+  p.textContent='';let son=0;const yaz=t=>t.split('▢').forEach((q,i)=>{if(i)p.append(el('mark','','?'));p.append(q)});
+  XL.baslar(f.replace(/▢/g,' ')).forEach((r,i)=>{yaz(f.slice(son,r.i));p.append(el('span','r'+i%3,f.slice(r.i,r.i+r.n)));son=r.i+r.n});yaz(f.slice(son))}
+function tablo(x,h,o={}){const S=XL.sayfa(h),d=el('div','tasi'),t=el('table','x'),c=el('colgroup'),w=[32,...x.w];w.forEach(q=>{const z=el('col');z.style.width=q+'px';c.append(z)});t.style.width=w.reduce((p,q)=>p+q)+'px';t.append(c);
+  const rk={};if(o.f)XL.baslar(o.f).forEach((r,i)=>{try{XL.aralik(r.t).forEach(q=>{rk[q]='r'+i%3})}catch(e){}});
+  const r=el('tr');r.append(el('th'));x.w.forEach((_,i)=>r.append(el('th','',XL.sutunAd(i))));t.append(r);
+  x.satir.forEach((s,i)=>{const tr=el('tr');tr.append(el('th','',i+1));s.forEach((_,j)=>{const ad=XL.adres(j,i+1),v=S(ad),z=el('td',[typeof v==='number'?'n':v instanceof XL.Hata?'hat':'',i?'':'bas',(o.son||[]).includes(ad)?'son':'',(o.yes||[]).includes(i+1)?'yes':'',rk[ad]||''].join(' '),XL.goster(v));z.dataset.a=ad;tr.append(z)});t.append(tr)});
+  d.append(t);d.S=S;return d}
+const temel=x=>XL.ilk(x),doldur=(x,h,f)=>{const l=XL.aralik(x.h),b=XL.coz(l[0]);l.forEach(q=>{h[q]=XL.kaydir(f,0,XL.coz(q).r-b.r)});return h};
+const kutu=()=>{const m=el('p','ms');m.setAttribute('aria-live','polite');return m},msj=(m,t,c)=>{m.textContent=t;m.className='ms '+(c||'')};
+const TUR={
+bul(x,g){let i=0;const m=kutu(),t=tablo(x,temel(x));t.firstChild.classList.add('bul');const sor=(on='')=>msj(m,on+(i<x.hedef.length?x.hedef[i]+' hücresine dokun.':'Üçünü de buldun.'),i?'iyi':'');sor();
+  t.querySelectorAll('td').forEach(d=>{d.tabIndex=0;d.onkeydown=e=>{if(e.key==='Enter')d.onclick()};d.onclick=()=>{if(i>=x.hedef.length)return;if(d.dataset.a===x.hedef[i]){d.classList.add('yes');i++;sor('Doğru. ')}else msj(m,'Orası '+d.dataset.a+'. '+x.hedef[i]+' için '+x.hedef[i][0]+' sütununu ve '+x.hedef[i].slice(1)+'. satırı bul.','kotu')}});g.append(m,t)},
+deney(x,g){const h=temel(x),p=el('p','for'),yer=el('div'),z=el('ul','iz');formul(p,h[x.f]);g.append(p,yer);
+  const cz=()=>{yer.textContent='';const t=tablo(x,h,{f:h[x.f],son:[x.f]});yer.append(t);z.textContent='';x.iz(t.S).forEach(q=>z.append(el('li','',q)))};
+  x.ayar.forEach(([c,mn,mx,ad])=>{const d=el('div','ay'),l=el('label','',c),r=el('input'),o=el('output','',h[c]),e=el('button','','−'),u=el('button','','+');r.type='range';r.min=mn;r.max=mx;r.step=ad;r.value=h[c];r.id='r'+c;l.htmlFor=r.id;e.setAttribute('aria-label',c+' azalt');u.setAttribute('aria-label',c+' artır');
+    const k=v=>{v=Math.min(mx,Math.max(mn,v));h[c]=v;r.value=v;o.textContent=v;cz()};r.oninput=()=>k(+r.value);e.onclick=()=>k(h[c]-ad);u.onclick=()=>k(h[c]+ad);d.append(l,e,r,u,o);g.append(d)});g.append(z);cz()},
+sec(x,g){const p=el('p','for'),yer=el('div'),d=el('div','sc'),m=kutu();formul(p,x.f);yer.append(tablo(x,temel(x),{son:XL.aralik(x.h)}));
+  x.sec.forEach(([ad,ok,n,y])=>{const b=el('button','',ad);b.onclick=()=>{d.querySelectorAll('button').forEach(q=>q.className='');b.className=ok===null?'se':ok?'iyi':'kotu';const f=x.f.replace('▢',y||ad),h=doldur(x,temel(x),f);formul(p,f);yer.textContent='';
+      const t=tablo(x,h,{f:x.isaret?'':f,son:XL.aralik(x.h)});if(x.isaret){yer.append(tablo(x,h,{son:XL.aralik(x.h),yes:x.isaret(t.S,ad)}))}else yer.append(t);msj(m,n,ok===null||ok?'iyi':'kotu')};d.append(b)});g.append(p,d,m,yer)},
+sirala(x,g){const p=el('p','for'),yer=el('div'),d=el('div','sc'),m=kutu();let i=0;const kr=x.parca.map((_,j)=>j).sort((q,w)=>((q*5+3)%x.parca.length)-((w*5+3)%x.parca.length));
+  const cz=()=>{const f=x.parca.slice(0,i).join('');formul(p,i===x.parca.length?f:f+'▢');yer.textContent='';const h=temel(x);if(i===x.parca.length)doldur(x,h,f);yer.append(tablo(x,h,{son:[x.h]}))};
+  kr.forEach(j=>{const b=el('button','',x.parca[j]);b.onclick=()=>{if(x.parca[j]!==x.parca[i]){msj(m,i===0?'Her formül = ile başlar.':x.parca[i]===';'?'Bölümlerin arasına noktalı virgül gelir.':x.parca[i]===')'?'Son olarak parantezi kapat.':i===1?'Parantezden sonra koşul gelir.':i===3?'İkinci bölüm: koşul doğruysa ne yazsın?':'Üçüncü bölüm: koşul yanlışsa ne yazsın?','kotu');return}b.disabled=true;i++;msj(m,i===x.parca.length?'Formül tamam. Not 70 olduğu için “Geçti” yazdı.':'','iyi');cz()};d.append(b)});
+  const s=el('button','lnk','Baştan başla');s.onclick=()=>{i=0;d.querySelectorAll('button').forEach(b=>b.disabled=false);msj(m,'');cz()};g.append(p,d,m,yer,s);cz()},
+cek(x,g){const p=el('p','for'),yer=el('div'),z=el('ul','iz'),l=XL.aralik(x.h),b=el('button','btn'),m=kutu();let i=1;const bas=XL.coz(l[0]),fo=j=>XL.kaydir(x.f,0,XL.coz(l[j]).r-bas.r);
+  const cz=()=>{const h=temel(x);for(let j=0;j<i;j++)h[l[j]]=fo(j);formul(p,fo(i-1));yer.textContent='';yer.append(tablo(x,h,{f:fo(i-1),son:l.slice(0,i)}));z.textContent='';for(let j=0;j<i;j++){const q=el('li','',l[j]+': '+fo(j));q.style.fontWeight=400;z.append(q)}b.textContent=i<l.length?'Bir satır aşağı çek':'Baştan izle';msj(m,i===l.length?x.son:'','iyi')};
+  b.onclick=()=>{i=i<l.length?i+1:1;cz()};b.style.marginBottom='12px';g.append(p,yer,b,m,z);cz()},
+yaz(x,g){const f=el('form','gy'),n=el('input'),b=el('button','','Dene'),m=kutu(),yer=el('div'),ip=el('button','lnk','İpucu'),cv=el('button','lnk hide','Cevabı göster'),l=XL.aralik(x.h);let y=0;
+  const gv={satir:x.satir,havuz:x.havuz,adim:[{h:x.h,f:x.f,g:x.g}]};n.placeholder='=';n.setAttribute('aria-label',l[0]+' hücresinin formülü');n.autocapitalize='off';n.autocomplete='off';n.spellcheck=false;n.setAttribute('autocorrect','off');n.enterKeyHint='done';
+  yer.append(tablo(x,temel(x),{son:l}));f.append(n,b);n.oninput=()=>{yer.textContent='';yer.append(tablo(x,temel(x),{f:n.value,son:l}))};
+  f.onsubmit=e=>{e.preventDefault();let v;try{v=XL.duzelt(n.value)}catch(q){if(!(q instanceof XL.Yazim))throw q;return msj(m,q.message,'kotu')}if(!v)return msj(m,'Formülü = ile başlayarak yaz.','kotu');
+    const h=doldur(x,temel(x),v),r=XL.kontrol(gv,gv.adim[0],h);n.value=v;yer.textContent='';yer.append(tablo(x,h,{f:v,son:l}));if(r.d==='tamam'){msj(m,'Doğru! Formülü kendin yazdın.','iyi');n.blur()}else{msj(m,r.m,'kotu');if(++y>=3)cv.classList.remove('hide')}};
+  const et=el('p','mut',l[0]+' hücresine yaz'+(l.length>1?', '+l[l.length-1]+' hücresine kadar kendiliğinden çekilir.':'.'));et.style.marginBottom='6px';ip.onclick=()=>msj(m,x.i);cv.onclick=()=>msj(m,'Cevap: '+x.f+'  Bunu kendin yaz.');g.append(et,f,ip,cv,m,yer)}
+};
+yon();
+</script></body></html>
