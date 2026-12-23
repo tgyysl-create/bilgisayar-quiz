@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Çalışma Sayfası</title>
+<meta name="description" content="Excel formüllerini tarayıcıda yazarak çalış.">
+<meta name="theme-color" content="#176b41">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#176b41;--yk:#0f4f2f;--ya:#e3f2e8;--ink:#1b2620;--mut:#56645c;--cz:#cdd6d0;--bas:#eef2ef;--kir:#a5281b;--sari:#fff6cf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif}
+.hide{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #f0a400;outline-offset:1px}
+header{background:var(--y);color:#fff}
+.ic{max-width:900px;margin:0 auto;padding-inline:14px}
+header .ic{display:flex;align-items:center;gap:10px;min-height:54px}
+header b{font-weight:700;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header button{background:none;border:0;color:#fff;min-height:44px;padding:0 8px;font-weight:500}
+#durum{font-size:13px;color:#d9efe1;white-space:nowrap}
+h1{font-size:clamp(26px,7vw,36px);line-height:1.12;margin:26px 0 8px;font-weight:700;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:16px 0 2px;font-weight:700}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+label{display:block;font-weight:500;margin:14px 0 6px}
+.gir{width:100%;font:inherit;font-size:17px;padding:12px;border:1px solid #8b9a91;border-radius:4px;background:#fff;color:inherit}
+form{max-width:440px}
+.sn{display:grid;grid-template-columns:1fr 1fr}
+.sn label{margin:0;border:1px solid #8b9a91;padding:12px;text-align:center;cursor:pointer}.sn label+label{border-left:0}
+.sn input{position:absolute;opacity:0}.sn label:has(:checked){background:var(--y);color:#fff;border-color:var(--y)}
+.sn label:has(:focus-visible){outline:3px solid #f0a400}
+.btn{border:0;border-radius:4px;background:var(--y);color:#fff;font-weight:500;min-height:48px;padding:10px 18px}
+.btn:active{background:var(--yk)}.btn.ac{background:var(--bas);color:var(--ink)}
+.lnk{background:none;border:0;padding:10px 0;color:var(--y);text-decoration:underline;text-underline-offset:3px}
+.hata{color:var(--kir);min-height:1.5em;margin:8px 0}
+.liste{width:100%;border-collapse:collapse;margin:14px 0 10px}
+.liste td,.liste th{border:1px solid var(--cz);padding:0}
+.liste th{background:var(--bas);font-weight:400;color:var(--mut);width:36px;text-align:center}
+.liste button{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 12px;border:0;background:none;text-align:left}
+.liste button:hover{background:var(--ya)}
+.liste span{flex:1;min-width:0}.liste b{display:block;font-weight:500}.liste small{color:var(--mut);font-size:14px}
+.liste i{font-style:normal;font-size:15px;white-space:nowrap;color:var(--mut);font-variant-numeric:tabular-nums}
+.liste .bit{background:var(--ya)}.liste .bit i{color:var(--y);font-weight:700}
+.kod{font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.kalip{font:500 15px/1.5 ui-monospace,Consolas,monospace;margin:0 0 12px;overflow-wrap:anywhere}
+.adim{background:var(--ya);padding:10px 12px;margin-bottom:8px;scroll-margin-top:6px}
+.adim p{margin:0;font-weight:500}
+.noktalar{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.noktalar button{border:1px solid var(--cz);background:#fff;min-width:40px;height:40px;border-radius:4px;padding:0 8px;font-variant-numeric:tabular-nums}
+.noktalar .ok{background:var(--y);color:#fff;border-color:var(--y)}.noktalar .cur{outline:3px solid #f0a400;outline-offset:-1px}
+.altb{display:flex;gap:18px;flex-wrap:wrap}.altb .lnk{padding:8px 0 2px}
+#ipucu{font-weight:400!important;margin-top:4px!important;overflow-wrap:anywhere}
+.cubuk{position:sticky;top:0;z-index:5;background:#fff;padding-top:4px}
+.fxs{display:flex;border:1px solid #8b9a91;height:48px}
+.fxs b{flex:none;width:52px;display:grid;place-items:center;border-right:1px solid var(--cz);font-weight:500}
+.fxs input{flex:1;min-width:0;border:0;padding:0 10px;font:16px ui-monospace,Consolas,monospace;outline-offset:-3px;background:#fff;color:inherit;border-radius:0}
+.fxs button{flex:none;width:48px;border:0;border-left:1px solid var(--cz);background:#fff;font-size:20px;line-height:1}
+#onay{background:var(--y);color:#fff}
+.tus{display:flex;gap:4px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+.tus button{flex:none;min-width:40px;height:42px;padding:0 10px;border:1px solid var(--cz);border-radius:4px;background:var(--bas);font:500 15px ui-monospace,Consolas,monospace}
+.tus button.dol{background:var(--y);color:#fff;border-color:var(--y);font-family:Rubik,sans-serif}
+#mesaj{min-height:48px;padding:4px 0 8px;margin:0}
+#mesaj.iyi{color:var(--y);font-weight:500}#mesaj.kotu{color:var(--kir)}
+.tasi{width:fit-content;max-width:100%;overflow-x:auto;border:1px solid #8b9a91;user-select:none;-webkit-user-select:none}
+.tasi.yaz{touch-action:none}
+#tab{border-collapse:separate;border-spacing:0;table-layout:fixed;font:15px/1.2 Carlito,Calibri,"Segoe UI",sans-serif}
+#tab th{background:var(--bas);font-weight:400;color:var(--mut);height:28px;border-right:1px solid var(--cz);border-bottom:1px solid var(--cz)}
+#tab tbody th,#tab thead th:first-child{position:sticky;left:0;z-index:2}
+#tab td{position:relative;height:40px;padding:0 6px;border-right:1px solid var(--cz);border-bottom:1px solid var(--cz);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell}
+#tab .n{text-align:right}#tab .o{text-align:center}
+#tab .bas{background:var(--y);color:#fff;font-weight:700}
+#tab .hdf{background:var(--sari)}#tab .dog{background:#d5f0dd}#tab .yan{color:var(--kir)}
+#tab .sec{box-shadow:inset 0 0 0 2px var(--yk);overflow:visible}
+#tab .dolg{box-shadow:inset 0 0 0 2px #f0a400}
+#tab .r0{box-shadow:inset 0 0 0 2px #1458c8;background:#e4edfc;color:var(--ink)}#tab .r1{box-shadow:inset 0 0 0 2px #b3261e;background:#fbe6e4;color:var(--ink)}#tab .r2{box-shadow:inset 0 0 0 2px #7a33b8;background:#f1e6fa;color:var(--ink)}
+.tut{position:absolute;right:-1px;bottom:-1px;width:30px;height:26px;z-index:3;touch-action:none;cursor:crosshair}
+.tut::after{content:"";position:absolute;right:0;bottom:0;width:10px;height:10px;background:var(--yk);border:1px solid #fff}
+.son{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 40px}
+</style>
+</head>
+<body>
+<header><div class="ic"><button id="geri" class="hide" aria-label="Çalışma listesine dön">← Liste</button><b id="ust">Excel Çalışma Sayfası</b><span id="durum" role="status"></span></div></header>
+<main class="ic">
+
+<section id="giris">
+  <h1>Formülü yaz, sonucu tabloda gör</h1>
+  <p class="mut">Derste yaptığımız tablolar burada. Telefondan da bilgisayardan da çalışabilirsin.</p>
+  <form id="gf" autocomplete="off">
+    <label for="ad">Adın ve soyadın</label><input class="gir" id="ad" maxlength="60" autocomplete="off">
+    <div id="yeniK"><label id="snl">Sınıfın</label>
+    <div class="sn" role="radiogroup" aria-labelledby="snl"><label><input type="radio" name="sn" value="Sabah">Sabah</label><label><input type="radio" name="sn" value="Öğle">Öğle</label></div></div>
+    <div id="kodK" class="hide"><label for="kod">6 haneli devam kodun</label><input class="gir" id="kod" inputmode="numeric" maxlength="6"></div>
+    <p class="hata" id="gh" role="alert"></p>
+    <button class="btn" id="gb">Başla</button>
+    <button type="button" class="btn ac hide" id="zorla">Yeni başla</button><br>
+    <button type="button" class="lnk" id="mod">Başka cihazda başlamıştım, kodum var</button>
+  </form>
+</section>
+
+<section id="liste" class="hide">
+  <h1 id="mrb"></h1><p class="mut" id="ilr"></p>
+  <table class="liste"><tbody id="lb"></tbody></table>
+  <p id="kodY"></p>
+  <button class="lnk" id="cik">Başka öğrenci girsin</button>
+</section>
+
+<section id="calis" class="hide">
+  <h2 id="ca"></h2><p class="mut" id="ck" style="margin-bottom:6px"></p>
+  <p id="cn" style="margin-bottom:6px"></p><p class="kalip" id="cp"></p>
+  <div id="adk"><div class="noktalar" id="nk"></div>
+  <div class="adim" id="ak"><p id="as"></p><p id="ipucu" class="hide"></p><div class="altb"><button class="lnk" id="ipb">İpucu</button><button class="lnk hide" id="cvb">Cevabı göster</button></div></div></div>
+  <div class="cubuk"><div class="fxs"><b id="adr">A1</b><input id="fx" aria-label="Formül çubuğu" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><button id="vaz" class="hide" aria-label="Vazgeç">✕</button><button id="onay" class="hide" aria-label="Hücreye yaz">✓</button></div>
+  <div class="tus" id="tus"></div></div>
+  <p id="mesaj" aria-live="polite"></p>
+  <div class="tasi" id="tasi"><table id="tab"></table></div>
+  <div class="son"><button class="btn" id="ileri">Sonraki çalışma</button><button class="btn ac" id="sifirla">Bu tabloyu sıfırla</button></div>
+</section>
+</main>
+<script src="excel-motor.js"></script>
+<script src="excel-gorevler.js"></script>
+<script>
+const SUPABASE_URL='https://oajewkkrhwoosjbrfgkj.supabase.co',SUPABASE_KEY='sb_publishable_5WaD5KmquuhaiEFrb0MSag_4iJKNRHW';
+const $=i=>document.getElementById(i),KEY='excel:ogrenci',TOPLAM=GOREVLER.reduce((n,g)=>n+g.adim.length,0);
+let st=null,g=null,ai=0,sec='A1',yaz=false,sonRef=null,hatali='';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const yerel=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+async function rpc(f,b,keep){const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+f,{method:'POST',keepalive:!!keep,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()}
+const tamamSay=()=>GOREVLER.reduce((n,x)=>n+x.adim.filter((a,i)=>(st.adimlar[x.id+'.'+i]||{}).ok).length,0);
+let zmn,gonderiyor=false;
+function kaydet(){st.son=Date.now();st.kirli=true;yerel();$('durum').textContent='Kaydediliyor…';clearTimeout(zmn);zmn=setTimeout(gonder,1200)}
+async function gonder(keep){
+  if(!st||!st.kirli||gonderiyor)return;const s=st,an=s.son;gonderiyor=true;
+  try{
+    if(!s.kod){const r=await rpc('excel_basla',{p_id:s.id,p_ad:s.ad,p_sinif:s.sinif,p_zorla:true});if(!r||!r.kod)throw 0;s.kod=r.kod}
+    const c=await rpc('excel_kaydet',{p_id:s.id,p_hucreler:s.hucreler,p_adimlar:s.adimlar,p_tamam:tamamSay()},keep===true);
+    if(c==='yok'){s.kod='';throw 0}
+    if(st===s){if(s.son===an)s.kirli=false;yerel();$('durum').textContent='Kaydedildi';if(!$('liste').classList.contains('hide'))kodYaz()}
+  }catch(e){if(st===s)$('durum').textContent='Bu cihazda kayıtlı'}
+  gonderiyor=false;if(st===s&&s.son!==an){clearTimeout(zmn);zmn=setTimeout(gonder,1200)}
+}
+addEventListener('online',()=>gonder());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)gonder(true)});
+
+/* giriş */
+let kodMod=false;
+$('mod').onclick=()=>{kodMod=!kodMod;$('yeniK').classList.toggle('hide',kodMod);$('kodK').classList.toggle('hide',!kodMod);$('gb').textContent=kodMod?'Devam et':'Başla';$('mod').textContent=kodMod?'Kodum yok, yeni başlayacağım':'Başka cihazda başlamıştım, kodum var';$('gh').textContent='';$('zorla').classList.add('hide')};
+const yeniId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+async function giris(zorla){
+  const ad=$('ad').value.trim().replace(/\s+/g,' '),h=m=>{$('gh').textContent=m};h('');
+  if(ad.length<3)return h('Adını ve soyadını yaz.');
+  $('gb').disabled=true;
+  try{
+    if(kodMod){
+      const kod=$('kod').value.trim();if(!/^\d{6}$/.test(kod))return h('Kod 6 rakamdan oluşur.');
+      let r;try{r=await rpc('excel_devam',{p_ad:ad,p_kod:kod})}catch(e){return h('Şu an bağlanılamadı. İnternetini kontrol edip tekrar dene.')}
+      if(!r||!r.id)return h('Bu ad ve kodla kayıt bulunamadı. Kodunu öğretmenine sorabilirsin.');
+      st={id:r.id,ad:r.ad,sinif:r.sinif,kod:r.kod,hucreler:r.hucreler||{},adimlar:r.adimlar||{},son:Date.parse(r.son)};
+    }else{
+      const s=document.querySelector('[name=sn]:checked');if(!s)return h('Sınıfını seç: Sabah ya da Öğle.');
+      const y={id:yeniId(),ad,sinif:s.value,kod:'',hucreler:{},adimlar:{},son:Date.now(),kirli:true};
+      try{const r=await rpc('excel_basla',{p_id:y.id,p_ad:ad,p_sinif:y.sinif,p_zorla:!!zorla});
+        if(r&&r.var){$('zorla').classList.remove('hide');return h('Bu adla başlanmış bir çalışma var. Seninse “kodum var” ile devam et, değilse yeni başla.')}
+        if(r&&r.kod){y.kod=r.kod;y.kirli=false}}catch(e){}
+      st=y;
+    }
+    yerel();listeAc();
+  }finally{$('gb').disabled=false}
+}
+$('gf').onsubmit=e=>{e.preventDefault();giris()};$('zorla').onclick=()=>giris(true);
+$('cik').onclick=async()=>{
+  if(st.kirli){await gonder();if(st.kirli&&!confirm('Son çalışman internete kaydedilemedi. Çıkarsan bu cihazdan silinir. Yine de çıkılsın mı?'))return}
+  try{localStorage.removeItem(KEY)}catch(e){}st=null;$('gf').reset();$('zorla').classList.add('hide');$('durum').textContent='';ekran('giris')};
+function ekran(x){['giris','liste','calis'].forEach(i=>$(i).classList.toggle('hide',i!==x));$('geri').classList.toggle('hide',x!=='calis');$('ust').textContent=x==='giris'||!st?'Excel Çalışma Sayfası':st.ad;scrollTo(0,0)}
+
+/* liste */
+function kodYaz(){const p=$('kodY');p.textContent='';if(!st.kod){p.textContent='Çalışman bu cihazda saklanıyor.';return}
+  p.append('Başka cihazda devam etmek için kodun: ',el('span','kod',st.kod))}
+const biten=x=>x.adim.filter((a,i)=>(st.adimlar[x.id+'.'+i]||{}).ok).length;
+function listeAc(){
+  g=null;ekran('liste');const t=tamamSay();
+  $('mrb').textContent=(t?'Devam edelim, ':'Merhaba ')+st.ad.split(' ')[0];
+  $('ilr').textContent=t===TOPLAM?'Bütün adımları bitirdin. Serbest sayfada kendi tablonu kurabilirsin.':TOPLAM+' adımdan '+t+' tanesi tamam.';
+  const b=$('lb');b.textContent='';
+  GOREVLER.forEach((x,i)=>{const n=biten(x),tr=el('tr',x.adim.length&&n===x.adim.length?'bit':''),d=el('td'),bt=el('button'),s=el('span');
+    s.append(el('b','',x.ad),el('small','',x.konu));bt.append(s,el('i','',x.adim.length?(n===x.adim.length?'✓ Bitti':n+' / '+x.adim.length):'Aç'));bt.onclick=()=>ac(i);d.append(bt);tr.append(el('th','',i+1),d);b.append(tr)});
+  kodYaz();
+}
+
+/* çalışma */
+const hc=()=>st.hucreler[g.id]||(st.hucreler[g.id]={});
+const butun=()=>Object.assign(XL.ilk(g),hc());
+function ac(i){g=GOREVLER[i];yaz=false;hatali='';ekran('calis');
+  $('ca').textContent=g.ad;$('ck').textContent=g.konu;$('cn').textContent=g.anlat;$('cp').textContent=g.kalip;
+  $('adk').classList.toggle('hide',!g.adim.length);$('ileri').classList.toggle('hide',i===GOREVLER.length-1);
+  const k=g.adim.findIndex((a,j)=>!(st.adimlar[g.id+'.'+j]||{}).ok);mesaj('');sec='A1';kur();adimAc(k<0?0:k)}
+$('ileri').onclick=()=>{bitir();if(!yaz)ac(GOREVLER.indexOf(g)+1)};
+$('geri').onclick=()=>{bitir();if(!yaz||confirm('Yarım kalan formül silinsin mi?')){yaz=false;listeAc()}};
+$('sifirla').onclick=()=>{if(!confirm('Bu tabloda yazdıkların silinsin mi?'))return;delete st.hucreler[g.id];g.adim.forEach((a,i)=>{const d=st.adimlar[g.id+'.'+i];if(d)d.ok=0});yaz=false;hatali='';mesaj('');kaydet();adimAc(0)};
+const adimD=()=>st.adimlar[g.id+'.'+ai]||(st.adimlar[g.id+'.'+ai]={ok:0,n:0,c:0});
+function mesaj(m,c){$('mesaj').textContent=m;$('mesaj').className=c||''}
+function adimAc(i){
+  ai=i;const a=g.adim[i];if(a){sec=XL.hedefler(a)[0];$('as').textContent=(i+1)+'. '+a.h.replace(':',' – ')+': '+a.s;ipucu(false)}
+  noktalar();ciz();}
+function noktalar(){const n=$('nk');n.textContent='';g.adim.forEach((a,i)=>{const d=st.adimlar[g.id+'.'+i]||{},b=el('button',(d.ok?'ok ':'')+(i===ai?'cur':''),d.ok?'✓ '+(i+1):i+1);b.setAttribute('aria-label',(i+1)+'. adım'+(d.ok?', tamam':''));if(i===ai)b.setAttribute('aria-current','step');b.onclick=()=>{bitir();if(!yaz){mesaj('');adimAc(i)}};n.append(b)});
+  const d=st.adimlar[g.id+'.'+ai]||{};$('cvb').classList.toggle('hide',!(d.n>=3&&!d.ok))}
+function ipucu(ac,m){$('ipucu').classList.toggle('hide',!ac);$('ipb').classList.toggle('hide',ac);if(ac)$('ipucu').textContent=m}
+$('ipb').onclick=()=>ipucu(true,'İpucu: '+g.adim[ai].i);
+$('cvb').onclick=()=>{adimD().c=1;kaydet();ipucu(true,'Cevap: '+g.adim[ai].f+'  Bunu '+XL.hedefler(g.adim[ai])[0]+' hücresine kendin yaz.')};
+
+function kur(){const t=$('tab');t.textContent='';const cg=el('colgroup'),w=[34,...g.w];w.forEach(x=>{const c=el('col');c.style.width=x+'px';cg.append(c)});t.append(cg);t.style.width=w.reduce((a,b)=>a+b)+'px';
+  const h=el('thead'),r=el('tr');r.append(el('th'));g.w.forEach((_,c)=>r.append(el('th','',XL.sutunAd(c))));h.append(r);t.append(h);
+  const b=el('tbody');g.satir.forEach((s,i)=>{const tr=el('tr');tr.append(el('th','',i+1));g.w.forEach((_,c)=>{const d=el('td');d.dataset.a=XL.adres(c,i+1);tr.append(d)});b.append(tr)});t.append(b)}
+function ciz(){
+  const h=butun(),S=XL.sayfa(h),a=g.adim[ai],hd=new Set(a?XL.hedefler(a):[]),ok=new Set();
+  g.adim.forEach((x,i)=>{if((st.adimlar[g.id+'.'+i]||{}).ok)XL.hedefler(x).forEach(y=>ok.add(y))});
+  const rk={};if(yaz&&$('fx').value[0]==='=')XL.baslar($('fx').value).forEach((r,i)=>{try{XL.aralik(r.t).forEach(y=>{rk[y]='r'+i%3})}catch(e){}});
+  $('tab').querySelectorAll('td').forEach(d=>{const x=d.dataset.a,v=S(x);let m=XL.goster(v);if(yaz&&x===sec)m=$('fx').value;
+    d.textContent=m;d.title=m.length>10?m:'';
+    d.className=[typeof v==='number'?'n':v instanceof XL.Hata?'o yan':'',g.adim.length&&XL.coz(x).r===1?'bas':ok.has(x)?'dog':hd.has(x)?'hdf':'',x===hatali?'yan':'',rk[x]||'',x===sec?'sec':''].join(' ');
+    if(x===sec&&!yaz&&String(h[x]||'')[0]==='='){const t=el('span','tut');d.append(t)}});
+  $('adr').textContent=sec;if(!yaz)$('fx').value=h[sec]===undefined?'':String(h[sec]).replace('.',typeof h[sec]==='number'?',':'.');
+  $('onay').classList.toggle('hide',!yaz);$('vaz').classList.toggle('hide',!yaz);$('tasi').classList.toggle('yaz',yaz&&$('fx').value[0]==='=');tuslar(h)}
+let tusK='';
+function tuslar(h){const son=doldurSon(),k=g.id+yaz+(son||'');if(k===tusK)return;tusK=k;const t=$('tus');t.textContent='';t.scrollLeft=0;
+  if(son){const b=el('button','dol','↓ '+son+' hücresine kadar çek');b.onclick=()=>doldur(son);t.append(b)}
+  ['=',...g.fn,'(',')',';','"',':','>','<','*','$'].forEach(x=>{const b=el('button','',x);if(x==='$')b.setAttribute('aria-label','Hücreyi sabitle');b.onpointerdown=e=>e.preventDefault();b.onclick=()=>ekle(x);t.append(b)})}
+function doldurSon(){if(yaz||!g.adim.length)return'';const a=g.adim.find(a=>XL.hedefler(a).includes(sec));if(!a)return'';const l=XL.hedefler(a),h=hc();if(l.length<2||String(h[sec]||'')[0]!=='='||sec===l[l.length-1])return'';return l[l.length-1]}
+function basla(ilk){if(yaz)return;yaz=true;sonRef=null;if(ilk!==undefined)$('fx').value=ilk;ciz()}
+function ekle(x){const f=$('fx');if(!yaz)basla(x==='='||g.fn.includes(x)?'':undefined);
+  if(document.activeElement!==f){f.focus();if(sonIm)f.setSelectionRange(...sonIm)}
+  if(x==='$')return sabitle();
+  let s=g.fn.includes(x)?x+'(':x;if(s.length>1&&!f.value)s='='+s;if(x==='='&&!f.value)s='=';
+  f.setRangeText(s,f.selectionStart,f.selectionEnd,'end');sonRef=null;ciz();im()}
+let sonIm=null;const im=()=>{sonIm=[$('fx').selectionStart,$('fx').selectionEnd]};
+function sabitle(){const f=$('fx'),p=f.selectionStart,r=XL.baslar(f.value).find(r=>p>=r.i&&p<=r.i+r.n);if(!r){mesaj('$ için imleci bir hücre adresinin üstüne getir. Örnek: B2:B5');return}
+  const y=r.t.split(':').map(a=>{const c=XL.coz(a),h=XL.sutunAd(c.c),n=(/^\$/.test(a)?2:0)+(/\$\d/.test(a)?1:0);return n===0?'$'+h+'$'+c.r:n===3?h+'$'+c.r:n===1?'$'+h+c.r:h+c.r}).join(':');
+  f.setRangeText(y,r.i,r.i+r.n,'end');sonRef=null;ciz();im()}
+const fx=$('fx');
+fx.addEventListener('focus',()=>{if(!yaz&&g)basla()});
+fx.addEventListener('input',()=>{if(!yaz)basla();sonRef=null;im();ciz()});
+['keyup','click','select'].forEach(e=>fx.addEventListener(e,im));
+fx.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopPropagation();bitir(e.key==='Tab'?[1,0]:[0,1])}else if(e.key==='Escape'){e.stopPropagation();vazgec()}else if(e.key==='F4'){e.preventDefault();sabitle()}});
+$('onay').onpointerdown=$('vaz').onpointerdown=e=>e.preventDefault();$('onay').onclick=()=>bitir();$('vaz').onclick=vazgec;
+function vazgec(){yaz=false;mesaj('');fx.blur();ciz()}
+function bitir(yon){
+  if(!yaz)return;let v;const h=butun(),eski=h[sec]===undefined?'':h[sec];
+  try{v=XL.duzelt(fx.value)}catch(e){if(!(e instanceof XL.Yazim))throw e;mesaj(e.message,'kotu');return}
+  yaz=false;fx.blur();const t=XL.ilk(g)[sec],yeni=v!==String(eski).replace('.',typeof eski==='number'?',':'.');
+  if(yeni){const c=hc();if(v===''&&t===undefined)delete c[sec];else c[sec]=/^-?\d+$/.test(v)?+v:v;kaydet()}
+  const y=sec;if(yon){const c=XL.coz(sec),n=[c.c+yon[0],c.r+yon[1]];if(n[0]<g.w.length&&n[1]<=g.satir.length)sec=XL.adres(...n)}
+  if(yeni&&v!==''){if(denet(y)!=='bitti'&&['kismi','yanlis'].includes(sonD))sec=y}ciz();gor()}
+let sonD='';
+function denet(x){ // x hücresinin ait olduğu adımı kontrol et
+  sonD='';const i=g.adim.findIndex(a=>XL.hedefler(a).includes(x));hatali='';if(i<0)return;
+  const k=XL.kontrol(g,g.adim[i],butun());sonD=k.d;if(i!==ai){ai=i;const a=g.adim[i];$('as').textContent=(i+1)+'. '+a.h.replace(':',' – ')+': '+a.s;ipucu(false)}
+  const d=adimD();
+  if(k.d==='tamam'){const ilk=!d.ok;d.ok=1;if(ilk)d.t=Date.now();const s=g.adim.findIndex((a,j)=>!(st.adimlar[g.id+'.'+j]||{}).ok);kaydet();
+    if(s>=0){mesaj((i+1)+'. adım doğru! Sıradaki: '+g.adim[s].h.replace(':',' – '),'iyi');adimAc(s)}else{mesaj('Doğru! Bu çalışmanın bütün adımları tamam.','iyi');noktalar()}return'bitti'}
+  if(k.d==='yanlis'){d.n++;d.ok=0;hatali=k.h||'';mesaj(k.m,'kotu');kaydet()}else if(k.d==='kismi'){d.ok=0;mesaj(k.m,'iyi')}else mesaj('');noktalar()}
+function doldur(son){const b=XL.coz(sec),s=XL.coz(son),f=hc()[sec]!==undefined?hc()[sec]:XL.ilk(g)[sec],c=hc();if(s.r<=b.r)return;for(let r=b.r+1;r<=s.r;r++)c[XL.adres(b.c,r)]=XL.kaydir(f,0,r-b.r);kaydet();denet(sec);ciz()}
+function gor(){const d=$('tab').querySelector('.sec'),t=$('tasi');if(!d)return;const l=d.offsetLeft,r=l+d.offsetWidth;if(r>t.scrollLeft+t.clientWidth)t.scrollLeft=r-t.clientWidth+4;else if(l<t.scrollLeft+34)t.scrollLeft=l-34}
+
+/* tabloya dokunma: seçme, formüle hücre ekleme, aşağı çekme */
+let surukle=null;const hucre=e=>{const x=document.elementFromPoint(e.clientX,e.clientY);const d=x&&x.closest('#tab td');return d&&d.dataset.a};
+function refYaz(t){const f=fx,v=f.value;let i,n;if(sonRef){i=sonRef.i;n=sonRef.n}else{const p=document.activeElement===f?f.selectionStart:(sonIm||[v.length])[0];i=p;n=0}
+  f.setRangeText(t,i,i+n,'end');sonRef={i,n:t.length};f.setSelectionRange(i+t.length,i+t.length);im();ciz()}
+$('tasi').addEventListener('pointerdown',e=>{
+  const x=hucre(e);if(!x)return;
+  if(e.target.classList.contains('tut')){e.preventDefault();surukle={tip:'dol',b:sec,s:sec};return}
+  if(yaz&&fx.value[0]==='='&&x!==sec){const p=(sonIm||[fx.value.length])[0],once=fx.value.slice(0,p).trimEnd().slice(-1);
+    if(sonRef||/[=(;:+\-*\/<>&^]/.test(once)){e.preventDefault();surukle={tip:'ref',b:x};refYaz(x);return}}
+  if(yaz){if(x===sec)return;e.preventDefault();bitir();if(yaz)return}
+  surukle={tip:'sec',b:x,x:e.clientX,y:e.clientY};if(e.pointerType==='mouse'){sec=x;ciz()}});
+addEventListener('pointermove',e=>{if(!surukle||surukle.tip==='sec')return;const x=hucre(e);if(!x)return;
+  if(surukle.tip==='ref'){const t=x===surukle.b?x:[surukle.b,x],a=Array.isArray(t)?XL.aralik(t.join(':')):0;const y=a?a[0]+':'+a[a.length-1]:x;if(!sonRef||fx.value.slice(sonRef.i,sonRef.i+sonRef.n)!==y)refYaz(y)}
+  else{const b=XL.coz(surukle.b),s=XL.coz(x);surukle.s=XL.adres(b.c,Math.max(b.r,s.r));$('tab').querySelectorAll('td').forEach(d=>{const c=XL.coz(d.dataset.a);d.classList.toggle('dolg',c.c===b.c&&c.r>b.r&&c.r<=XL.coz(surukle.s).r)})}});
+addEventListener('pointerup',e=>{const s=surukle;surukle=null;if(!s)return;
+  if(s.tip==='dol'){if(s.s!==s.b)doldur(s.s);else ciz()}
+  else if(s.tip==='sec'&&e.pointerType!=='mouse'&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<12){sec=s.b;ciz()}});
+addEventListener('pointercancel',()=>{surukle=null;if(g)ciz()});
+$('tasi').addEventListener('dblclick',()=>{if(!yaz){fx.focus()}});
+document.addEventListener('keydown',e=>{
+  if(!g||yaz||e.target!==document.body||e.ctrlKey||e.metaKey||e.altKey)return;const c=XL.coz(sec),k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],Enter:[0,1],Tab:[1,0]}[e.key];
+  if(k){e.preventDefault();const x=Math.min(Math.max(c.c+k[0],0),g.w.length-1),y=Math.min(Math.max(c.r+k[1],1),g.satir.length);sec=XL.adres(x,y);ciz();gor()}
+  else if(e.key==='F2'){e.preventDefault();fx.focus()}
+  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();yaz=true;fx.value='';bitir();const i=g.adim.findIndex(a=>XL.hedefler(a).includes(sec));if(i>=0&&st.adimlar[g.id+'.'+i]){st.adimlar[g.id+'.'+i].ok=0;noktalar();ciz()}}
+  else if(e.key.length===1){fx.value='';basla('');fx.focus()}});
+
+(async()=>{try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!st||!st.id){st=null;return}
+  listeAc();if(st.kirli){gonder();return}
+  try{const r=await rpc('excel_oku',{p_id:st.id});if(r&&!st.kirli&&!g&&st.id===r.id){Object.assign(st,{hucreler:r.hucreler,adimlar:r.adimlar,kod:r.kod});yerel();listeAc()}}catch(e){}
+})();
+</script>
+</body>
+</html>
