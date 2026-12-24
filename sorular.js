@@ -1,7 +1,7 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
 // Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
-const AKTIF_SINAV = 'Denetim Masası, Dosya-Klasör ve Donanım - 1';
+const AKTIF_SINAV = 'İnternet, Modem, IP, Domain ve Hosting - 1';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
@@ -172,6 +172,37 @@ const SINAVLAR = {
       {s:'USB bellek dahili mi, harici mi?', c:['Dahili (iç) birim', 'Harici (dış) birim'], d:1},
       {s:'Windows yazılım mıdır, donanım mıdır?', c:['Yazılım', 'Donanım'], d:0},
       {s:'İşlemci yazılım mıdır, donanım mıdır?', c:['Yazılım', 'Donanım'], d:1}
+    ]
+  },
+  "İnternet, Modem, IP, Domain ve Hosting - 1": {
+    kod: 'internet',
+    altBaslik: '25 soru · İnternet, modem, router, IP adresi, domain, hosting',
+    sorular: [
+      {s:"İnternet nedir?", c:["Dünyadaki bilgisayarları birbirine bağlayan büyük ağ", "Bilgisayarın içindeki dosyaları saklayan parça", "Yazı yazmak için kullanılan bir program", "Bilgisayarı virüslerden ve zararlı dosyalardan koruyan yazılım"], d:0},
+      {s:"Evdeki cihazların, internet hizmeti aldığımız şirketin hattına bağlanmasını sağlayan cihaz hangisidir?", c:["Modem", "Yazıcı", "Tarayıcı", "Hoparlör"], d:0},
+      {s:"Router’ın (yönlendirici) görevi nedir?", c:["İnterneti evdeki cihazlara dağıtmak", "Dosyaları kalıcı olarak saklamak", "Belgeleri kâğıda basmak", "Ekrandaki görüntüyü büyütmek"], d:0},
+      {s:"Evimizdeki internet kutularının çoğu için hangisi doğrudur?", c:["Modem ve router aynı kutudadır", "Sadece televizyona bağlanır", "Açtığımız web siteleri içinde saklanır", "Bilgisayar kapanınca bozulur"], d:0},
+      {s:"Kablosuz internet bağlantısına ne denir?", c:["Wi-Fi", "USB", "HDMI", "RAM"], d:0},
+      {s:"Bilgisayarı modeme kabloyla bağlamak için hangi kablo kullanılır?", c:["Ethernet kablosu", "HDMI kablosu", "Kulaklık kablosu", "Yazıcı kablosu"], d:0},
+      {s:"Türk Telekom, Turkcell Superonline gibi şirketler bize ne sağlar?", c:["İnternet hizmeti", "İşletim sistemi", "Ekran kartı", "Ofis programı"], d:0},
+      {s:"Evde internet gitti ama elektrik var. İlk olarak ne denenebilir?", c:["Modemi kapatıp yeniden açmak", "Klavyeyi değiştirmek", "Masaüstü arka plan resmini değiştirmek", "Bütün dosyaları silmek"], d:0},
+      {s:"Wi-Fi şifresini kimse bilmesin diye ne yapmalıyız?", c:["Zor tahmin edilen bir şifre koymak", "Şifreyi kapıya asmak", "Şifreyi kaldırıp ağı herkese açmak", "Şifreyi 12345678 yapmak"], d:0},
+      {s:"IP adresi ne işe yarar?", c:["Ağdaki cihazları birbirinden ayırır", "Bilgisayarın daha hızlı açılmasını sağlar", "Dosyaları klasörlere ayırır", "Ekranın parlaklığını ayarlar"], d:0},
+      {s:"IP adresini günlük hayatta en çok neye benzetebiliriz?", c:["Evin açık adresine", "Evin duvar rengine", "Evin aylık elektrik faturasına", "Evin oda sayısına"], d:0},
+      {s:"Aşağıdakilerden hangisi bir IP adresidir?", c:["192.168.1.1", "www.google.com", "ali@gmail.com", "odev.docx"], d:0},
+      {s:"Aşağıdakilerden hangisi IP adresi olamaz?", c:["192.168.1.300", "192.168.1.20", "10.0.0.5", "8.8.8.8"], d:0},
+      {s:"192.168.1.1 adresi evlerde çoğunlukla neyi açar?", c:["Modemin ayar sayfasını", "Google’ın ana sayfasını", "E-posta kutusunu", "Denetim Masası’nı"], d:0},
+      {s:"Aynı ağdaki iki cihazın IP adresi aynı olursa ne olur?", c:["Bağlantı sorunu çıkar", "İnternet hızı iki katına çıkar", "İki ekran birleşir", "Hiçbir şey fark etmez"], d:0},
+      {s:"Domain nedir?", c:["Web sitesinin adı", "Web sitesinin şifresi", "Web sitesinin rengi", "Web sitesinin ziyaretçisi"], d:0},
+      {s:"Aşağıdakilerden hangisi bir domaindir?", c:["kumluca.com", "192.168.1.1", "tatil.jpg", "Ctrl + C"], d:0},
+      {s:"Domain neden kullanılır?", c:["İsmi hatırlamak, IP adresini hatırlamaktan kolaydır", "Bilgisayarın belleğini artırır", "Siteye giren herkesin bilgisayarını virüslerden korur", "İnternet faturasını düşürür"], d:0},
+      {s:"Hangi uzantı daha çok okul sitelerinde kullanılır?", c:[".k12.tr", ".com", ".net", ".jpg"], d:0},
+      {s:"“.gov.tr” ile biten siteler kime aittir?", c:["Devlet kurumlarına", "Oyun şirketlerine", "Özel mağazalara", "Kişisel bloglara"], d:0},
+      {s:"Hosting nedir?", c:["Site dosyalarının internette tutulduğu yer", "Sitenin adres çubuğundaki adı", "Siteye giren kişi sayısı", "Siteyi açmak için kullandığımız program"], d:0},
+      {s:"Domain bir dükkânın tabelasıysa, hosting neye benzer?", c:["Dükkânın kendisine", "Dükkânın müşterisine", "Dükkânın önündeki yola", "Dükkânın telefonuna"], d:0},
+      {s:"Kendi web sitemizi yayınlamak için hangi ikisi gerekir?", c:["Domain ve hosting", "Yazıcı ve tarayıcı", "Klavye ve hoparlör", "Word ve Excel"], d:0},
+      {s:"Domain süresi biter ve yenilenmezse ne olabilir?", c:["Adı başka biri alabilir", "Bilgisayar bir daha hiç açılmaz", "Modem bozulur", "İnternet hızı artar"], d:0},
+      {s:"Bir web sitesini açmak için hangi programı kullanırız?", c:["Google Chrome", "Hesap Makinesi", "Microsoft Word", "Paint"], d:0}
     ]
   }
 };
