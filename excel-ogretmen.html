@@ -34,7 +34,7 @@ const TOP=GOREVLER.reduce((n,g)=>n+g.adim.length,0),el=(t,c,x)=>{const e=documen
 let v=[],s='';
 async function rpc(f,b){const r=await fetch(U+f,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok){const e=new Error(j.message||'');e.k=r.status;throw e}return j}
 async function getir(){$('h').textContent='';try{v=await rpc('excel_sonuclari',{sifre:s});try{localStorage.setItem('bq:sifre',s)}catch(e){}$('p').classList.remove('hide');$('gf').classList.add('hide');ciz()}
-  catch(e){$('h').textContent=/ifre/.test(e.message)?'Şifre yanlış.':e.k===404?'Veri tabanı henüz kurulmadı. Kurulunca öğrenciler burada görünecek.':'Bağlanılamadı, tekrar dene.'}}
+  catch(e){$('h').textContent=e.k===404?'Veri tabanı henüz kurulmadı, şifrende sorun yok. Kurulunca öğrenciler burada görünecek.':/Şifre yanlış/.test(e.message)?'Şifre yanlış.':'Bağlanılamadı, tekrar dene.'}}
 function ciz(){
   const l=v.filter(x=>!$('sn').value||x.sinif===$('sn').value).sort((a,b)=>b.tamam-a.tamam||a.ad.localeCompare(b.ad,'tr'));
   $('oz').textContent=l.length?l.length+' öğrenci. Ortalama '+Math.round(l.reduce((n,x)=>n+x.tamam,0)/l.length)+' / '+TOP+' adım tamam.':'Henüz çalışan öğrenci yok.';
