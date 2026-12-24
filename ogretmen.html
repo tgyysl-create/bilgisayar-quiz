@@ -93,7 +93,7 @@ tr.det td{white-space:normal;background:var(--bg);font-size:14px}
     <h2 style="margin:0">Öğrenciler</h2>
     <div class="row"><button class="btn g" id="kopyala" type="button">Tabloyu kopyala (Excel'e yapıştır)</button></div>
   </div>
-  <p class="mut">Bir öğrencinin satırına dokununca cevaplarını görürsün. Başlıklara dokunarak sıralayabilirsin.</p>
+  <p class="mut">Bir öğrencinin satırına dokununca önce yanlışlarını, sonra doğrularını görürsün. Başlıklara dokunarak sıralayabilirsin.</p>
   <div class="scroll"><table class="stack" id="tablo">
     <thead><tr><th data-k="sira" class="n">#</th><th data-k="ad">Ad Soyad</th><th data-k="sinif">Sınıf</th><th data-k="durum">Durum</th><th data-k="baslama">Başlama</th><th data-k="sure" class="n">Süre</th><th data-k="dogru" class="n">Doğru</th><th data-k="yanlis" class="n">Yanlış</th><th data-k="bos" class="n">Boş</th><th data-k="puan" class="n">Puan</th><th data-k="cikis" class="n">Uygulamadan çıkış</th></tr></thead>
     <tbody id="govde"></tbody>
@@ -116,11 +116,13 @@ tr.det td{white-space:normal;background:var(--bg);font-size:14px}
 .op.yn strong{color:var(--bad)}
 .op i{grid-column:2/-1;display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .op i s{display:block;height:100%;background:var(--mut)}
+.op small{grid-column:2/-1;font-size:14px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}.op.yn small{font-weight:600}.gizli .op small{display:none}
 .op.dg i s{background:var(--ok)}.op.yn i s{background:var(--bad)}
 </style>
 <section class="band hide" id="analizB" style="padding-top:0">
   <h2>Soru analizi</h2>
-  <p class="mut">Bitiren öğrencilerde her sorunun doğru oranı ve her şıkkı kaç kişinin seçtiği. Yeşil şık doğru cevap, kırmızılar yanlış seçilenler. En zor sorular üstte.</p>
+  <p class="mut">Bitiren öğrencilerde her sorunun doğru oranı ve her şıkkı kaç kişinin seçtiği. Yeşil şık doğru cevap, kırmızılar yanlış seçilenler; altında o şıkkı seçen öğrenciler yazar. En zor sorular üstte.</p>
+  <p><label style="display:inline-flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="isimG" checked style="width:22px;height:22px"> İsimleri göster (tahtaya yansıtırken kapat)</label></p>
   <div class="qa" id="analiz"></div>
 </section>
 
@@ -255,9 +257,11 @@ function ciz() {
       const td = document.createElement('td'); td.colSpan = 11;
       const w = document.createElement('div'); w.className = 'ans';
       if (!k.cevaplar || !k.cevaplar.length) w.textContent = 'Öğrenci henüz bitirmedi.';
-      (k.cevaplar || []).forEach(c => {
-        const s = document.createElement('span');
-        s.textContent = (c.dogruMu === true ? '✓ ' : c.dogruMu === false ? '✗ ' : '○ ') + c.no + '. ' + (c.secilen || 'Boş');
+      const banka = typeof SINAVLAR !== 'undefined' && SINAVLAR[k.sinav] ? SINAVLAR[k.sinav].sorular : [];
+      (k.cevaplar || []).slice().sort((x, y) => (x.dogruMu === true) - (y.dogruMu === true) || x.no - y.no).forEach(c => {
+        const s = document.createElement('span'), q = banka[c.no - 1];
+        s.textContent = (c.dogruMu === true ? '✓ ' : c.dogruMu === false ? '✗ ' : '○ ') + c.no + '. ' + (c.dogruMu === true ? c.secilen : 'Cevabı: ' + (c.secilen || 'Boş') + (q ? ' · Doğrusu: ' + q.c[q.d] : ''));
+        if (c.dogruMu !== true && (q || c.soru)) { const b = document.createElement('b'); b.textContent = q ? q.s : c.soru; b.style.cssText = 'display:block;color:var(--ink);font-weight:600'; s.prepend(b); }
         s.title = c.soru || '';
         s.style.color = c.dogruMu === true ? 'var(--ok)' : c.dogruMu === false ? 'var(--bad)' : 'var(--mut)';
         w.append(s);
@@ -274,9 +278,10 @@ function soruAnalizi(bitti) {
   const banka = (typeof SINAVLAR !== 'undefined' && SINAVLAR[$('sinavSec').value]) ? SINAVLAR[$('sinavSec').value].sorular : null;
   const soru = {};
   bitti.forEach(k => (k.cevaplar || []).forEach(c => {
-    const s = soru[c.no] || (soru[c.no] = { no: c.no, metin: c.soru, d: 0, t: 0, bos: 0, secim: {} });
+    const s = soru[c.no] || (soru[c.no] = { no: c.no, metin: c.soru, d: 0, t: 0, bos: 0, secim: {}, kim: {} });
     s.t++;
     if (c.dogruMu === true) s.d++;
+    if (c.dogruMu !== true) (s.kim[c.secilen || ''] || (s.kim[c.secilen || ''] = [])).push(k.ad + (sinifF || !k.sinif ? '' : ' (' + k.sinif + ')'));
     if (!c.secilen) s.bos++; else s.secim[c.secilen] = (s.secim[c.secilen] || 0) + 1;
   }));
   const qs = Object.values(soru).sort((a, b) => a.d / a.t - b.d / b.t || a.no - b.no);
@@ -295,23 +300,25 @@ function soruAnalizi(bitti) {
     const secenekler = q ? q.c.map((m, i) => ({ m, dogru: i === q.d })) : Object.keys(s.secim).map(m => ({ m, dogru: null }));
     if (q) Object.keys(s.secim).filter(m => !q.c.includes(m)).forEach(m => secenekler.push({ m, dogru: false }));
     secenekler.sort((x, y) => (y.dogru === true) - (x.dogru === true) || (s.secim[y.m] || 0) - (s.secim[x.m] || 0));
-    const satir = (metin, n, tur, isaret) => {
+    const satir = (metin, n, tur, isaret, kim) => {
       const d = el('div', 'op' + (tur ? ' ' + tur : ''));
       d.append(el('em', '', isaret), el('span', '', metin), el('strong', '', n + ' kişi'));
       const bar = el('i'); const dol = el('s'); dol.style.width = (s.t ? n / s.t * 100 : 0) + '%'; bar.append(dol); d.append(bar);
+      if (kim && kim.length) d.append(el('small', '', kim.sort((x, y) => x.localeCompare(y, 'tr')).join(', ')));
       art.append(d);
     };
     secenekler.forEach(o => {
       const n = s.secim[o.m] || 0;
-      satir(o.m, n, o.dogru === true ? 'dg' : (n ? 'yn' : ''), o.dogru === true ? '✓' : (n ? '✗' : ''));
+      satir(o.m, n, o.dogru === true ? 'dg' : (n ? 'yn' : ''), o.dogru === true ? '✓' : (n ? '✗' : ''), o.dogru === true ? null : s.kim[o.m]);
     });
-    if (s.bos) satir('Boş bırakan', s.bos, '', '–');
+    if (s.bos) satir('Boş bırakan', s.bos, '', '–', s.kim['']);
     a.append(art);
   });
 }
 
 $('girisF').addEventListener('submit', e => { e.preventDefault(); sifre = $('sifre').value.trim(); getir(); });
 $('sinavSec').addEventListener('change', ciz);
+$('isimG').addEventListener('change', e => $('analiz').classList.toggle('gizli', !e.target.checked));
 document.querySelectorAll('#seg button').forEach(b => b.addEventListener('click', () => {
   sinifF = b.dataset.f;
   document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b));
