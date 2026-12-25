@@ -1,7 +1,7 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
 // Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
-const AKTIF_SINAV = 'İnternet, Modem, IP, Domain ve Hosting - 1';
+const AKTIF_SINAV = 'İnternet Quizi: Gülmek Serbest - 2';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
@@ -203,6 +203,32 @@ const SINAVLAR = {
       {s:"Kendi web sitemizi yayınlamak için hangi ikisi gerekir?", c:["Domain ve hosting", "Yazıcı ve tarayıcı", "Klavye ve hoparlör", "Word ve Excel"], d:0},
       {s:"Domain süresi biter ve yenilenmezse ne olabilir?", c:["Adı başka biri alabilir", "Bilgisayar bir daha hiç açılmaz", "Modem bozulur", "İnternet hızı artar"], d:0},
       {s:"Bir web sitesini açmak için hangi programı kullanırız?", c:["Google Chrome", "Hesap Makinesi", "Microsoft Word", "Paint"], d:0}
+    ]
+  },
+  "İnternet Quizi: Gülmek Serbest - 2": {
+    kod: 'internet2',
+    altBaslik: '20 soru · Modem, router, IP, domain, hosting. Şıklara gülebilirsin ama doğrusunu seç',
+    sorular: [
+      {s:"Modem ne iş yapar?", c:["Evi internet hattına bağlar", "Dosyaları kalıcı olarak saklar", "Işıkları yanıp sönerek evde disko ortamı kurar", "Komşunun ne pişirdiğini haber verir"], d:0},
+      {s:"Router (yönlendirici) ne iş yapar?", c:["İnterneti evdeki cihazlara dağıtır", "Web sitelerini tasarlar", "Misafirlere tuvaletin yerini tarif eder", "Kavga eden kardeşleri ayrı odalara yönlendirir"], d:0},
+      {s:"Wi-Fi nedir?", c:["Kablosuz ağ bağlantısı", "Bir antivirüs programı", "Köpeğin İngilizce havlaması", "Yeni çıkan bir kahve çeşidi"], d:0},
+      {s:"Wi-Fi odanın en ucunda zayıf çekiyor. En mantıklısı hangisi?", c:["Modeme yaklaşmak", "Ekran parlaklığını artırmak", "Telefonu havaya kaldırıp dua etmek", "Modeme çay ikram edip gönlünü almak"], d:0},
+      {s:"İnternet birden kesildi. İlk ne deneriz?", c:["Modemi kapatıp açarız", "Klavyeyi değiştiririz", "Modeme küsüp konuşmayız", "Kabloyu sallayıp içinde kalan interneti dökeriz"], d:0},
+      {s:"En güvenli Wi-Fi şifresi hangisidir?", c:["Mor7Kedi!Balkon", "12345678", "sifre", "unuttum"], d:0},
+      {s:"Ethernet kablosu ne işe yarar?", c:["Cihazı ağa kabloyla bağlar", "Görüntüyü televizyona aktarır", "Çamaşır asmaya yarar", "Bilgisayar kaçmasın diye masaya bağlar"], d:0},
+      {s:"İnternet servis sağlayıcısı kimdir?", c:["Bize internet hizmeti veren şirket", "Web sitelerini tasarlayan kişi", "Kapıya tepsiyle internet getiren garson", "Mahallenin her şeyi bilen teyzesi"], d:0},
+      {s:"IP adresi nedir?", c:["Cihazın ağdaki adresi", "Cihazın açılış şifresi", "İpin bağlandığı yerin adresi", "Bilgisayarın yazlık evinin adresi"], d:0},
+      {s:"Hangisi bir IP adresine benziyor?", c:["192.168.1.25", "www.okulum.com", "Çarşı içi, fırının üstü, kat 2", "0 850 LAHMACUN"], d:0},
+      {s:"Bir IP adresindeki her bölüm en fazla kaç olabilir?", c:["255", "999", "1 milyon, zam geldi", "Kaç tane sığdırabilirsen"], d:0},
+      {s:"192.168.1.1 yazınca genelde ne açılır?", c:["Modemin ayar sayfası", "Google’ın ana sayfası", "Buzdolabının kapağı", "Komşunun garaj kapısı"], d:0},
+      {s:"Domain nedir?", c:["Web sitesinin adı", "Site dosyalarının durduğu yer", "Domatesin İngilizcesi", "Domino taşının resmî adı"], d:0},
+      {s:"Hangisi bir domaindir?", c:["kumluca.com", "192.168.1.1", "kumluca.domates.kasa", "ali-abi-nin-dukkani-hemen-solda"], d:0},
+      {s:"Neden IP adresi yerine domain yazarız?", c:["Aklımızda daha kolay kalır", "İnternet faturası düşer", "IP adresi yazınca bilgisayar alınıyor", "Rakamlara basınca klavye gıdıklanıyor"], d:0},
+      {s:".gov.tr ile biten bir site kimindir?", c:["Bir devlet kurumunun", "Bir alışveriş mağazasının", "Gövdesi kalın olanların", "Mahalle kahvesindeki okey takımının"], d:0},
+      {s:"Hosting nedir?", c:["Site dosyalarının tutulduğu yer", "Web sitesinin adı", "Misafire kolonya ikram etmek", "Uçakta su dağıtan görevli"], d:0},
+      {s:"Domaini aldık ama hosting almadık. Ne olur?", c:["Adımız olur ama sitemiz açılmaz", "Site normal şekilde çalışır", "Site utanıp içeri kaçar", "Tabela asılır, dükkânı kargo getirir"], d:0},
+      {s:"Domain süresini yenilemeyi unuttuk. Ne olabilir?", c:["Adı başkası alabilir", "Bilgisayar bir daha açılmaz", "Domain ekşir, çöpe atılır", "Domain annemizi arayıp şikâyet eder"], d:0},
+      {s:"Web sitesini hangi programla açarız?", c:["Google Chrome", "Microsoft Excel", "Konserve açacağı", "Açıl susam açıl"], d:0}
     ]
   }
 };
