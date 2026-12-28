@@ -1,7 +1,7 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
 // Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
-const AKTIF_SINAV = 'İnternet Quizi: Gülmek Serbest - 2';
+const AKTIF_SINAV = 'İnternet ve E-posta - 1';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
@@ -229,6 +229,37 @@ const SINAVLAR = {
       {s:"Domaini aldık ama hosting almadık. Ne olur?", c:["Adımız olur ama sitemiz açılmaz", "Site normal şekilde çalışır", "Site utanıp içeri kaçar", "Tabela asılır, dükkânı kargo getirir"], d:0},
       {s:"Domain süresini yenilemeyi unuttuk. Ne olabilir?", c:["Adı başkası alabilir", "Bilgisayar bir daha açılmaz", "Domain ekşir, çöpe atılır", "Domain annemizi arayıp şikâyet eder"], d:0},
       {s:"Web sitesini hangi programla açarız?", c:["Google Chrome", "Microsoft Excel", "Konserve açacağı", "Açıl susam açıl"], d:0}
+    ]
+  },
+  "İnternet ve E-posta - 1": {
+    kod: 'eposta',
+    altBaslik: '25 soru · Web tarayıcısı, arama, güvenli gezinme ve e-posta',
+    sorular: [
+      {s:"İnternette web sayfalarını açıp gezmemizi sağlayan programlara ne denir?", c:["Web tarayıcısı", "İşletim sistemi", "Kelime işlemci", "Antivirüs programı"], d:0},
+      {s:"Aşağıdakilerden hangisi bir web tarayıcısı DEĞİLDİR?", c:["Microsoft Word", "Google Chrome", "Mozilla Firefox", "Microsoft Edge"], d:0},
+      {s:"İnternette bilgi aramak için kullanılan Google, Yandex gibi sitelere ne denir?", c:["Arama motoru", "Sosyal medya", "E-posta", "Bulut depolama"], d:0},
+      {s:"Arama motorunda daha doğru sonuç bulmak için ne yazmalıyız?", c:["Konuyla ilgili anahtar kelimeleri", "Aklımıza gelen ilk harfi", "Kendi şifremizi", "Rastgele sayılar"], d:0},
+      {s:"“www.meb.gov.tr” gibi bir web sitesinin adresine ne denir?", c:["URL (web adresi)", "E-posta adresi", "Dosya uzantısı", "IP şifresi"], d:0},
+      {s:"Web adresleri tarayıcının neresine yazılır?", c:["Adres çubuğuna", "Görev çubuğuna", "Başlat menüsüne", "Masaüstüne"], d:0},
+      {s:"Şifre girdiğimiz güvenli sitelerin adresi genellikle nasıl başlar?", c:["https://", "ftp://", "file://", "www//"], d:0},
+      {s:"Adres çubuğundaki kilit simgesi ne anlama gelir?", c:["Bağlantının şifreli ve güvenli olduğunu", "Sitenin kapandığını", "İnternetin yavaş olduğunu", "Sayfanın yazdırılamayacağını"], d:0},
+      {s:"Sık girdiğimiz bir siteyi kolayca açmak için tarayıcıda ne yapabiliriz?", c:["Yer işaretlerine (sık kullanılanlara) ekleriz", "Geçmişi sileriz", "Bilgisayarı yeniden başlatırız", "Masaüstü resmini değiştiririz"], d:0},
+      {s:"Daha önce girdiğimiz sitelerin listesi tarayıcıda nerede görülür?", c:["Geçmiş", "İndirilenler", "Yer işaretleri", "Ayarlar"], d:0},
+      {s:"İnternetten indirdiğimiz dosyalar genellikle hangi klasöre kaydedilir?", c:["İndirilenler", "Müzik", "Geri Dönüşüm Kutusu", "Denetim Masası"], d:0},
+      {s:"Tarayıcıda açık olan sayfayı yenilemek için hangi tuşa basılır?", c:["F5", "F1", "Esc", "Tab"], d:0},
+      {s:"Tarayıcıda yeni bir sekme açmak için hangi kısayol kullanılır?", c:["Ctrl + T", "Ctrl + W", "Ctrl + P", "Ctrl + Z"], d:0},
+      {s:"Aşağıdakilerden hangisi doğru yazılmış bir e-posta adresidir?", c:["ayse.kaya@gmail.com", "ayse kaya@gmail", "www.aysekaya.com", "ayse.kaya.gmail.com"], d:0},
+      {s:"Her e-posta adresinde mutlaka bulunan işaret hangisidir?", c:["@", "#", "&", "%"], d:0},
+      {s:"E-posta yazarken “Kime” bölümüne ne yazılır?", c:["Alıcının e-posta adresi", "Mesajın konusu", "Kendi şifremiz", "Ek dosyanın adı"], d:0},
+      {s:"E-postadaki “Konu” bölümüne ne yazılır?", c:["Mesajın kısa başlığı", "Alıcının adresi", "Mesajın tamamı", "Gönderenin telefon numarası"], d:0},
+      {s:"E-postada “Bilgi” (CC) bölümü ne işe yarar?", c:["Mesajın bir kopyasını başka kişilere de gönderir", "Mesajı kalıcı olarak siler", "Mesajı taslağa kaydeder", "Mesajı yazdırır"], d:0},
+      {s:"E-postada “Gizli” (BCC) bölümüne yazılan kişi için hangisi doğrudur?", c:["Diğer alıcılar onun adresini göremez", "Mesajı hiç alamaz", "Mesajı sadece yazdırabilir", "Mesajı cevaplayamaz"], d:0},
+      {s:"E-postaya fotoğraf veya belge eklemek için genellikle hangi simgeye tıklanır?", c:["Ataç simgesi", "Çöp kutusu simgesi", "Yıldız simgesi", "Kalem simgesi"], d:0},
+      {s:"Bize gelen e-postalar hangi klasörde bulunur?", c:["Gelen Kutusu", "Gönderilmiş Öğeler", "Taslaklar", "Çöp Kutusu"], d:0},
+      {s:"Yazılıp henüz gönderilmemiş e-postalar hangi klasörde saklanır?", c:["Taslaklar", "Gelen Kutusu", "Spam", "Gönderilmiş Öğeler"], d:0},
+      {s:"Bize gelen bir e-postaya cevap yazmak için hangisi seçilir?", c:["Yanıtla", "İlet", "Sil", "Arşivle"], d:0},
+      {s:"Bize gelen bir e-postayı başka birine göndermek için hangisi seçilir?", c:["İlet", "Yanıtla", "Taslak", "Spam olarak bildir"], d:0},
+      {s:"Tanımadığımız birinden “Ödül kazandınız, hemen bu linke tıklayıp şifrenizi girin” diye e-posta geldi. Ne yapmalıyız?", c:["Linke tıklamadan silmeli veya spam bildirmeliyiz", "Hemen tıklayıp şifremizi yazmalıyız", "Arkadaşlarımıza da göndermeliyiz", "Şifremizi cevap olarak yazmalıyız"], d:0}
     ]
   }
 };
