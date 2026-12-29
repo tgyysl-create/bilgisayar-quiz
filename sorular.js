@@ -1,7 +1,7 @@
 /* =============== SINAVLAR =============== */
 // Öğrencilerin şu an çözeceği sınav (aşağıdaki adlardan biri).
 // Ana link (…/bilgisayar-quiz/) bu sınavı açar. Her sınav ayrıca kendi koduyla açılır: …/bilgisayar-quiz/?s=word
-const AKTIF_SINAV = 'İnternet ve E-posta - 1';
+const AKTIF_SINAV = 'E-posta ve Siber Güvenlik - 1';
 
 // Her sınav: alt başlık + sorular. "d" doğru şıkkın sırasıdır (0 = ilk şık).
 // Yeni sınav eklerken eskileri silme: öğretmen paneli şık analizini buradan yapar.
@@ -260,6 +260,42 @@ const SINAVLAR = {
       {s:"Bize gelen bir e-postaya cevap yazmak için hangisi seçilir?", c:["Yanıtla", "İlet", "Sil", "Arşivle"], d:0},
       {s:"Bize gelen bir e-postayı başka birine göndermek için hangisi seçilir?", c:["İlet", "Yanıtla", "Taslak", "Spam olarak bildir"], d:0},
       {s:"Tanımadığımız birinden “Ödül kazandınız, hemen bu linke tıklayıp şifrenizi girin” diye e-posta geldi. Ne yapmalıyız?", c:["Linke tıklamadan silmeli veya spam bildirmeliyiz", "Hemen tıklayıp şifremizi yazmalıyız", "Arkadaşlarımıza da göndermeliyiz", "Şifremizi cevap olarak yazmalıyız"], d:0}
+    ]
+  },
+  "E-posta ve Siber Güvenlik - 1": {
+    kod: 'guvenlik',
+    altBaslik: '30 soru · Geçmiş, e-posta kullanımı, e-posta adresi, siber güvenlik',
+    sorular: [
+      {s:"Tarayıcıda daha önce girdiğimiz sitelerin listesini (geçmişi) açan kısayol hangisidir?", c:["Ctrl + H", "Ctrl + J", "Ctrl + T", "Ctrl + P"], d:0},
+      {s:"Tarayıcıda indirdiğimiz dosyaların listesini (indirme geçmişini) açan kısayol hangisidir?", c:["Ctrl + J", "Ctrl + H", "Ctrl + W", "Ctrl + Z"], d:0},
+      {s:"İndirme geçmişini temizlersek bilgisayardaki indirilmiş dosyalara ne olur?", c:["Dosyalar silinmez, sadece liste temizlenir", "Dosyaların hepsi silinir", "Dosyalar masaüstüne taşınır", "Dosyalar bozulur, açılmaz"], d:0},
+      {s:"E-posta nedir?", c:["İnternet üzerinden gönderilen elektronik mektup", "Bilgisayardaki bir klasör", "Bir web tarayıcısı", "Bir antivirüs programı"], d:0},
+      {s:"Gmail hesabı açarken aşağıdakilerden hangisi İSTENMEZ?", c:["Banka kartı şifresi", "Ad ve soyad", "Kullanıcı adı", "Hesap şifresi"], d:0},
+      {s:"Gmail hangi şirketin e-posta hizmetidir?", c:["Google", "Microsoft", "Apple", "Samsung"], d:0},
+      {s:"Gmail'de yeni bir e-posta yazmaya başlamak için hangi düğmeye basılır?", c:["Oluştur", "Yanıtla", "Arşivle", "Sil"], d:0},
+      {s:"E-postaya fotoğraf ya da belge eklemek için hangi simge kullanılır?", c:["Ataç simgesi", "Çöp kutusu simgesi", "Yıldız simgesi", "Saat simgesi"], d:0},
+      {s:"Bize gelen bir e-postayı başka birine göndermek için hangisi seçilir?", c:["İlet", "Yanıtla", "Taslak", "Spam bildir"], d:0},
+      {s:"“Tümünü yanıtla” ne işe yarar?", c:["Cevabı mesajdaki herkese gönderir", "Cevabı sadece gönderene gönderir", "Mesajı kalıcı olarak siler", "Mesajı taslaklara kaydeder"], d:0},
+      {s:"Bir mesajın bilgi amaçlı bir kopyasını müdüre de göndermek istiyoruz. Müdürün adresi nereye yazılır?", c:["Bilgi (CC)", "Konu", "İmza", "Taslak"], d:0},
+      {s:"Bir duyuruyu 30 veliye, birbirlerinin adresini görmeden göndermek için adresler nereye yazılmalı?", c:["Gizli (BCC)", "Kime", "Bilgi (CC)", "Konu"], d:0},
+      {s:"İstenmeyen reklam ve şüpheli e-postalar genellikle hangi klasöre düşer?", c:["Spam (Gereksiz)", "Gelen Kutusu", "Gönderilmiş Öğeler", "Taslaklar"], d:0},
+      {s:"Beklediğimiz bir e-posta Gelen Kutusu'nda yok. Önce nereye bakmalıyız?", c:["Spam klasörüne", "Masaüstüne", "Denetim Masası'na", "İndirilenler klasörüne"], d:0},
+      {s:"Her e-postanın sonuna otomatik eklenen ad, unvan ve telefon bilgisine ne denir?", c:["E-posta imzası", "Konu", "Ek dosya", "Taslak"], d:0},
+      {s:"Gmail'de e-posta imzası nereden oluşturulur?", c:["Ayarlar (çark simgesi)", "Gelen Kutusu", "Çöp Kutusu", "Taslaklar"], d:0},
+      {s:"“ali.yilmaz@gmail.com” adresinde kullanıcı adı hangisidir?", c:["ali.yilmaz", "gmail", "gmail.com", ".com"], d:0},
+      {s:"“ali.yilmaz@gmail.com” adresinde alan adı hangisidir?", c:["gmail.com", "ali.yilmaz", "ali", "@"], d:0},
+      {s:"E-posta adresindeki “@” işareti Türkçede nasıl okunur?", c:["et", "nokta", "tire", "yıldız"], d:0},
+      {s:"“.com.tr” uzantısı genellikle neyi gösterir?", c:["Türkiye'deki bir ticari kuruluşu", "Amerika'daki bir devlet kurumunu", "Bir okul sitesini", "Bir askerî kurumu"], d:0},
+      {s:"Aşağıdakilerden hangisi e-posta adresinde BULUNAMAZ?", c:["Boşluk", "Nokta", "Rakam", "@ işareti"], d:0},
+      {s:"E-posta adresinde Türkçe karakterler (ş, ğ, ı, ü) için hangisi doğrudur?", c:["Kullanılmamalıdır", "Mutlaka kullanılmalıdır", "Sadece başta kullanılır", "Sadece sonda kullanılır"], d:0},
+      {s:"Aşağıdaki şifrelerden hangisi en güçlüdür?", c:["Deniz!Kum7Mavi", "123456", "tugay1990", "sifre"], d:0},
+      {s:"Güçlü bir şifrede neler bulunmalıdır?", c:["Büyük-küçük harf, rakam ve sembol karışımı", "Sadece adımız", "Doğum tarihimiz", "Tek bir rakam"], d:0},
+      {s:"Aşağıdakilerden hangisi internette paylaşılmaması gereken kişisel bilgidir?", c:["T.C. kimlik numarası", "En sevdiğimiz renk", "Tuttuğumuz takım", "En sevdiğimiz yemek"], d:0},
+      {s:"Sahte bir siteyi nasıl fark edebiliriz?", c:["Adresinde harf hatası olur (ör. gooogle.com)", "Sayfası çok renklidir", "Çok fazla resim vardır", "Sayfa hızlı açılır"], d:0},
+      {s:"Oltalama (phishing) nedir?", c:["Sahte e-posta veya mesajla şifre ve bilgileri çalma yöntemi", "Balık tutma oyunu", "Virüs temizleyen bir program", "İnternet hızını ölçen bir site"], d:0},
+      {s:"Mesajla “Kargonuz bekliyor, hemen bu linke tıklayın” diye bir bağlantı geldi. Ne yapmalıyız?", c:["Tıklamadan, kargo firmasının resmî sitesinden kontrol etmeliyiz", "Hemen tıklayıp kart bilgilerimizi girmeliyiz", "Bağlantıyı herkese göndermeliyiz", "Telefon şifremizi cevap olarak yazmalıyız"], d:0},
+      {s:"İki aşamalı doğrulama nedir?", c:["Şifreye ek olarak telefona gelen kodla giriş yapmak", "Aynı şifreyi iki kez yazmak", "İki farklı tarayıcı kullanmak", "Bilgisayarı iki kez yeniden başlatmak"], d:0},
+      {s:"Kafedeki herkese açık Wi-Fi'da hangisini YAPMAMALIYIZ?", c:["Banka işlemi yapmak", "Haber okumak", "Hava durumuna bakmak", "Video izlemek"], d:0}
     ]
   }
 };
