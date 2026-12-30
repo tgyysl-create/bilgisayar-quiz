@@ -70,7 +70,7 @@ input{width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:2px
       <label class="btn g" style="display:flex;align-items:center;justify-content:center">Fotoğraf yükle<input id="foto" type="file" accept="image/*" capture="environment" class="hide"></label>
     </div>
 
-    <h2 style="margin:14px 0 0;font-size:20px;display:flex;justify-content:space-between;align-items:baseline">Sonuçlar <span class="mut" id="ozet"></span></h2>
+    <h2 style="margin:14px 0 0;font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span>Sonuçlar · <span id="sinavAd"></span></span> <span class="mut" id="ozet"></span></h2>
     <div id="liste" style="display:flex;flex-direction:column;gap:8px"></div>
     <button class="btn g hide" id="kopyala" type="button">Listeyi kopyala (Excel'e yapıştır)</button>
   </div>
@@ -81,10 +81,12 @@ input{width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:2px
 <script src="optik-motor.js"></script>
 <script>
 {
-// Bu sınavın cevap anahtarı
-const ANAHTAR = {"mc":["B","C","D","A","D","C","A","B","B","D","A","C","A","B","D","C"],"b2":[0,1,1,0,0,1,1,0,1,0,0,1],"b3":[0,1,0,1,0,1,1,0,0,1,1,0],"b4":[0,1,0,1,0,1,0,1,0,1,0,1]};
-const KAYIT = 'optik:yazili-1';
-const L = window.OPTIK_LAYOUT, M = window.OptikMotor;
+// Hangi yazılı? Link: optik.html?s=yazili1 (ilk yazılı), boşsa en son yazılı
+const SINAV_KODU = (window.OPTIK_SINAVLAR[new URLSearchParams(location.search).get('s')] ? new URLSearchParams(location.search).get('s') : window.OPTIK_VARSAYILAN);
+const SINAV = window.OPTIK_SINAVLAR[SINAV_KODU];
+const ANAHTAR = SINAV.anahtar;
+const KAYIT = SINAV_KODU === 'yazili1' ? 'optik:yazili-1' : 'optik:' + SINAV_KODU;
+const L = SINAV.layout, M = window.OptikMotor;
 const $ = id => document.getElementById(id);
 let adim = 'on', kilitli = false, sayac = 0, imza = '', kare = null, akis = null;
 let onSonuc = null, arkaSonuc = null, isimFoto = '';
@@ -295,6 +297,8 @@ $('kopyala').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(sat.map(r => r.join('\t')).join('\n')); toast('Liste kopyalandı'); } catch (x) { toast('Kopyalanamadı', true); }
 });
 
+$('sinavAd').textContent = SINAV.ad;
+document.title = 'Optik Okuyucu — ' + SINAV.ad;
 listeCiz();
 kameraAc();
 ocrYukle().catch(() => {});

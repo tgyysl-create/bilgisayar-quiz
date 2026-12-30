@@ -62,8 +62,30 @@
   }
 
   // ---------- Daire adaylarını bul ----------
+  // küçük görüntüyü 2 kat büyüt (düşük çözünürlüklü kamerada daireler birbirine karışmasın)
+  function buyut2(g, w, h) {
+    const W = w * 2, H = h * 2, d = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const fy = Math.min(h - 1.001, Math.max(0, (y - 0.5) / 2)), y0 = Math.floor(fy), ty = fy - y0;
+      for (let x = 0; x < W; x++) {
+        const fx = Math.min(w - 1.001, Math.max(0, (x - 0.5) / 2)), x0 = Math.floor(fx), tx = fx - x0, i = y0 * w + x0;
+        d[y * W + x] = (g[i] * (1 - tx) + g[i + 1] * tx) * (1 - ty) + (g[i + w] * (1 - tx) + g[i + w + 1] * tx) * ty;
+      }
+    }
+    return d;
+  }
   function daireler(g, w, h) {
-    const k = kucult(g, w, h, 1500), { d, dw, dh } = k;
+    const P = daireler0(g, w, h, 1500);
+    const orta = P.length ? P.map(p => p.s).sort((a, b) => a - b)[P.length >> 1] : 0;
+    // daireler çok küçük görünüyorsa (uzaktan / düşük çözünürlük) bir de 2 kat büyütüp dene
+    if ((P.length < 20 || orta < 22) && Math.max(w, h) <= 2000) {
+      const P2 = daireler0(buyut2(g, w, h), w * 2, h * 2, 4000);
+      if (P2.length >= 20) return P2.map(p => ({ x: p.x / 2, y: p.y / 2, s: p.s / 2 }));
+    }
+    return P;
+  }
+  function daireler0(g, w, h, hedef) {
+    const k = kucult(g, w, h, hedef), { d, dw, dh } = k;
     const W = dw + 1, I = new Float64Array(W * (dh + 1));
     for (let y = 0; y < dh; y++) { let s = 0; for (let x = 0; x < dw; x++) { s += d[y * dw + x]; I[(y + 1) * W + x + 1] = I[y * W + x + 1] + s; } }
     const r = Math.max(6, Math.round(Math.max(dw, dh) / 45));
@@ -121,6 +143,37 @@
   }
   function medyan(a) { if (!a.length) return 0; const b = a.slice().sort((p, q) => p - q); return b[Math.floor(b.length / 2)]; }
 
+  function kumele(P, esik) {
+    const kume = new Int32Array(P.length).fill(-1); let kno = 0;
+    for (let i = 0; i < P.length; i++) {
+      if (kume[i] >= 0) continue;
+      const yig = [i]; kume[i] = kno;
+      while (yig.length) { const a = yig.pop(); for (let j = 0; j < P.length; j++) if (kume[j] < 0 && Math.hypot(P[j].x - P[a].x, P[j].y - P[a].y) < esik) { kume[j] = kno; yig.push(j); } }
+      kno++;
+    }
+    return Array.from({ length: kno }, (_, k) => P.filter((_, i) => kume[i] === k));
+  }
+  // her kümenin 4 uç noktası (sol-üst, sağ-üst, sağ-alt, sol-alt)
+  function uclar(K) {
+    const sec = f => K.reduce((a, b) => f(b) > f(a) ? b : a);
+    return [sec(p => -(p.x + p.y)), sec(p => p.x - p.y), sec(p => p.x + p.y), sec(p => p.y - p.x)];
+  }
+  // Kâğıttaki daire kümeleri (ör. arka yüzdeki 3 tablo) görüntüdeki kümelerle aynı sayıdaysa, köşelerinden perspektifli başlangıç kur
+  function kumeBaslangic(P, Lp, gruplar, sp) {
+    const Lpts = Lp.map(p => ({ x: p[0], y: p[1] }));
+    const nnL = medyan(Lpts.map((p, i) => Math.min(...Lpts.filter((_, j) => j !== i).map(q => Math.hypot(q.x - p.x, q.y - p.y)))));
+    const LK = kumele(Lpts, nnL * 2.4).filter(k => k.length >= 4).sort((a, b) => a.reduce((s, p) => s + p.x, 0) / a.length - b.reduce((s, p) => s + p.x, 0) / b.length);
+    const GK = gruplar.filter(k => k.length >= 4).slice(0, LK.length);
+    if (LK.length < 1 || GK.length !== LK.length) return null;
+    GK.sort((a, b) => a.reduce((s, p) => s + p.x, 0) / a.length - b.reduce((s, p) => s + p.x, 0) / b.length);
+    const src = [], dst = [];
+    for (let i = 0; i < LK.length; i++) {
+      if (GK[i].length < LK[i].length * 0.6) return null;
+      uclar(LK[i]).forEach(p => src.push([p.x, p.y])); uclar(GK[i]).forEach(p => dst.push([p.x, p.y]));
+    }
+    const H = homografiLS(src, dst);
+    return H ? icp(H, P, Lp, sp) : null;
+  }
   // Yakın adayları kümele; en büyük kümelerden başlayarak birkaç başlangıç dene, en iyi oturanı seç.
   function eslestir(P, B) {
     const Lp = Object.values(B);
@@ -135,14 +188,16 @@
       kno++;
     }
     const gruplar = Array.from({ length: kno }, (_, k) => P.filter((_, i) => kume[i] === k)).sort((a, b) => b.length - a.length);
-    let iyi = null;
+    const adaylar = [kumeBaslangic(P, Lp, gruplar, sp)];
     for (let k = 1; k <= Math.min(4, gruplar.length); k++) {
       const alt = [].concat(...gruplar.slice(0, k));
       if (alt.length < Lp.length * 0.4) continue;
-      const e = eslestirIc(alt, P, Lp);
-      if (e && (!iyi || e.oran > iyi.oran)) iyi = e;
+      adaylar.push(eslestirIc(alt, P, Lp));
     }
-    return iyi;
+    // önce hatası küçük olanlar, sonra en çok daireyi eşleyen
+    const gecerli = adaylar.filter(e => e && e.hata < 0.18);
+    const havuz = gecerli.length ? gecerli : adaylar.filter(Boolean);
+    return havuz.reduce((a, b) => (!a || b.oran > a.oran) ? b : a, null);
   }
   function eslestirIc(P0, P, Lp) {
     const nnP = P0.map((p, i) => { let bd = 1e18, v = null; P0.forEach((q, j) => { if (i !== j) { const dd = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (dd < bd) { bd = dd; v = [q.x - p.x, q.y - p.y]; } } }); return { d: Math.sqrt(bd), v }; });
@@ -165,6 +220,9 @@
     const kos = [[Lminx, Lminy], [Lmaxx, Lminy], [Lmaxx, Lmaxy], [Lminx, Lmaxy]];
     let H = homografiLS(kos, kos.map(([x, y]) => ilk(x, y)));
     if (!H) return null;
+    return icp(H, P2, Lp, spP);
+  }
+  function icp(H, P2, Lp, spP) {
     for (let it = 0; it < 9; it++) {
       const yar = spP * (it < 2 ? 0.5 : it < 5 ? 0.38 : 0.3);
       const src = [], dst = [];
