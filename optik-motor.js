@@ -254,7 +254,7 @@
       if (halka.length < 10) return null;
       ic.sort((p, q) => p - q); halka.sort((p, q) => p - q);
       const beyaz = Math.max(40, halka[Math.floor(halka.length * 0.75)]);
-      return Math.max(0, Math.min(1, 1 - ic[Math.floor(ic.length * 0.5)] / beyaz));
+      return Math.max(0, Math.min(1, 1 - ic[Math.floor(ic.length * 0.65)] / beyaz));
     }
     // daire çerçevesi gerçekten burada mı? (çizgi bandındaki en koyu nokta / dışarısı)
     function cerceve(cx, cy, R) {
@@ -287,7 +287,7 @@
   function oku(g, w, h, L, tercih) {
     const P = daireler(g, w, h);
     if (P.length < 20) return null;
-    const sira = tercih === 1 ? [1, 0] : [0, 1];
+    const sira = (tercih === 1 ? [1, 0] : [0, 1]).filter(y => L[y] && Object.keys(L[y].bub).length);
     let iyi = null;
     for (const yuz of sira) {
       const e = eslestir(P, L[yuz].bub);
@@ -310,7 +310,7 @@
     const xs = Object.values(B).map(b => b[0]), ys = Object.values(B).map(b => b[1]);
     const x0 = Math.min(...xs) - 5, x1 = Math.max(...xs) + 5, y0 = Math.min(...ys) - 5, y1 = Math.max(...ys) + 5;
     const sonuc = { yuz, H: e.H, esik, taban, ham, eslesme: e.oran, cerceve: cerceveOran, kose: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => yansit(e.H, x, y)) };
-    if (yuz === 0) sonuc.mc = grup('mc', 16, ['A', 'B', 'C', 'D']);
+    if (yuz === 0) sonuc.mc = grup('mc', Object.keys(B).filter(k => k.startsWith('mc-')).length / 4, ['A', 'B', 'C', 'D']);
     else { sonuc.b2 = grup('b2', 12, [0, 1]); sonuc.b3 = grup('b3', 12, [0, 1]); sonuc.b4 = grup('b4', 12, [0, 1]); }
     return sonuc;
   }

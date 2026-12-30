@@ -248,20 +248,25 @@ async function isimOku(r) {
 }
 
 // ---------- İleri ----------
-$('onIleri').addEventListener('click', () => {
-  if (!$('ad').value.trim()) { $('ad').focus(); toast('İsmi kontrol et veya yaz', true); return; }
-  adim = 'arka'; serbest();
-});
-$('arkaIleri').addEventListener('click', () => {
-  const ad = $('ad').value.trim();
-  liste.unshift({ id: Date.now(), ad, on: onSonuc.puan, arka: arkaSonuc.puan, puan: onSonuc.puan + arkaSonuc.puan,
-    d: onSonuc.dogru, y: onSonuc.yanlis, b: onSonuc.bos, b2: arkaSonuc.b2, b3: arkaSonuc.b3, b4: arkaSonuc.b4,
-    cevap: { on: onSonuc.cevap, arka: arkaSonuc.cevap }, foto: isimFoto });
+// Arka yüzünde optik olmayan sınavda (tüm sorular çoktan seçmeli) tek okutma yeter
+const TEK_YUZ = !(L[1] && Object.keys(L[1].bub).length);
+if (TEK_YUZ) $('onIleri').textContent = 'İleri → sıradaki kâğıt';
+function kaydet() {
+  const ad = $('ad').value.trim(), a = arkaSonuc || {}, arka = a.puan || 0;
+  liste.unshift({ id: Date.now(), ad, on: onSonuc.puan, arka, puan: onSonuc.puan + arka,
+    d: onSonuc.dogru, y: onSonuc.yanlis, b: onSonuc.bos, b2: a.b2, b3: a.b3, b4: a.b4,
+    cevap: { on: onSonuc.cevap, arka: a.cevap }, foto: isimFoto });
   sakla(); listeCiz();
-  toast(`${ad}: ${onSonuc.puan + arkaSonuc.puan} puan kaydedildi`);
+  toast(`${ad}: ${onSonuc.puan + arka} puan kaydedildi`);
   adim = 'on'; onSonuc = arkaSonuc = null; isimFoto = ''; serbest();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('onIleri').addEventListener('click', () => {
+  if (!$('ad').value.trim()) { $('ad').focus(); toast('İsmi kontrol et veya yaz', true); return; }
+  if (TEK_YUZ) { kaydet(); return; }
+  adim = 'arka'; serbest();
 });
+$('arkaIleri').addEventListener('click', kaydet);
 $('ad').addEventListener('keydown', e => { if (e.key === 'Enter') $('onIleri').click(); });
 
 $('foto').addEventListener('change', async e => {
@@ -292,8 +297,8 @@ function listeCiz() {
   $('kopyala').classList.toggle('hide', !liste.length);
 }
 $('kopyala').addEventListener('click', async () => {
-  const sat = [['Adı Soyadı', '1. Bölüm Doğru', '1. Bölüm Yanlış', '1. Bölüm Boş', '1. Bölüm Puan', '2. Bölüm', '3. Bölüm', '4. Bölüm', 'Toplam Puan']];
-  liste.slice().reverse().forEach(s => sat.push([s.ad, s.d, s.y, s.b, s.on, s.b2, s.b3, s.b4, s.puan]));
+  const sat = TEK_YUZ ? [['Adı Soyadı', 'Doğru', 'Yanlış', 'Boş', 'Puan']] : [['Adı Soyadı', '1. Bölüm Doğru', '1. Bölüm Yanlış', '1. Bölüm Boş', '1. Bölüm Puan', '2. Bölüm', '3. Bölüm', '4. Bölüm', 'Toplam Puan']];
+  liste.slice().reverse().forEach(s => sat.push(TEK_YUZ ? [s.ad, s.d, s.y, s.b, s.puan] : [s.ad, s.d, s.y, s.b, s.on, s.b2, s.b3, s.b4, s.puan]));
   try { await navigator.clipboard.writeText(sat.map(r => r.join('\t')).join('\n')); toast('Liste kopyalandı'); } catch (x) { toast('Kopyalanamadı', true); }
 });
 
